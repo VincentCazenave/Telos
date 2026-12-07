@@ -43,6 +43,7 @@ import type { AuthProvider, User } from '@telos/shared';
           [error]="error()"
           (submitted)="login($event)"
         />
+        <a class="forgot" routerLink="/mot-de-passe-oublie">{{ t.forgot }}</a>
 
         <p class="start">
           {{ t.newHere }} <a routerLink="/bienvenue">{{ t.start }}</a>
@@ -81,6 +82,11 @@ import type { AuthProvider, User } from '@telos/shared';
     .start {
       text-align: center;
       color: var(--telos-text-muted);
+    }
+    .forgot {
+      align-self: center;
+      font-weight: 600;
+      margin-top: -4px;
     }
     a {
       color: var(--telos-primary);

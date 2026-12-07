@@ -26,6 +26,24 @@ export const FR = {
     invalid: (min: number) =>
       `Entre un email valide et un mot de passe de ${min} caractères minimum.`,
     logout: 'Se déconnecter',
+    forgot: 'Mot de passe oublié ?',
+  },
+  reset: {
+    title: 'Mot de passe oublié',
+    back: 'Retour à la connexion',
+    askHint:
+      'Donne-moi ton email : je t’envoie un code à 6 chiffres pour choisir un nouveau mot de passe.',
+    send: 'Recevoir un code',
+    sentHint: (email: string, minutes: number) =>
+      `Si un compte existe pour ${email}, un code vient d’y être envoyé. Il reste valable ${minutes} minutes.`,
+    code: 'Code reçu par email',
+    newPassword: 'Nouveau mot de passe',
+    save: 'Changer le mot de passe',
+    resend: 'Renvoyer un code',
+    changeEmail: 'Changer d’email',
+    invalidEmail: 'Entre un email valide.',
+    invalidForm: (digits: number, min: number) =>
+      `Entre le code à ${digits} chiffres et un mot de passe de ${min} caractères minimum.`,
   },
   onboarding: {
     stepLabel: (n: number, total: number) => `Étape ${n} sur ${total}`,
@@ -296,6 +314,28 @@ export const FR = {
     network: 'Impossible de joindre Telos. Vérifie ta connexion.',
     unknown: 'Une erreur est survenue. Réessaie dans un instant.',
     sessionExpired: 'Ta session a expiré, reconnecte-toi.',
+  },
+  guide: {
+    label: 'Visite guidée',
+    step: (n: number, total: number) => `${n} / ${total}`,
+    next: 'Suivant',
+    skip: 'Passer',
+    done: 'C’est parti',
+    welcomeTitle: 'Bienvenue sur Telos',
+    addTitle: 'Tes objectifs du jour',
+    add: 'Ajoute ici ce que tu veux faire aujourd’hui. Tu peux le rattacher à un objectif du mois.',
+    todayTitle: 'Coche au fil de la journée',
+    today: 'Touche le rond pour cocher, le titre pour modifier ou reporter à demain.',
+    eveningTitle: 'Ta soirée en 30 secondes',
+    evening: 'Chaque soir : ton humeur, une note si tu veux, et tes objectifs de demain.',
+    monthTitle: 'Le mois',
+    month: 'Tes objectifs du mois, ta progression et le bilan en + et − à la fin du mois.',
+    yearTitle: 'L’année',
+    year: 'Tes grandes ambitions, ton année en humeurs, et bientôt tes corrélations.',
+    profileTitle: 'Ton profil',
+    profile: 'Rappels, thème, compagnon… et cette visite, si tu veux la revoir.',
+    endTitle: 'À toi de jouer',
+    replay: 'Revoir la visite guidée',
   },
   profile: {
     title: 'Profil',

@@ -1,6 +1,6 @@
 import { AUTH_PROVIDERS, type AuthProvider, LIMITS } from '@telos/shared';
 import { Transform } from 'class-transformer';
-import { IsEmail, IsIn, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsIn, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 import { ProfileDto } from '../../users/dto/profile.dto.js';
 
 const normalizeEmail = ({ value }: { value: unknown }): unknown =>
@@ -48,4 +48,25 @@ export class SocialLoginDto extends ProfileDto {
   @MinLength(20)
   @MaxLength(4096)
   idToken: string;
+}
+
+export class ForgotPasswordDto {
+  @Transform(normalizeEmail)
+  @IsEmail({}, { message: 'Email invalide' })
+  @MaxLength(254)
+  email: string;
+}
+
+export class ResetPasswordDto extends ForgotPasswordDto {
+  @Matches(new RegExp(`^\\d{${LIMITS.resetCodeLength}}$`), {
+    message: `Le code fait ${LIMITS.resetCodeLength} chiffres`,
+  })
+  code: string;
+
+  @IsString()
+  @MinLength(LIMITS.passwordMin, {
+    message: `Le mot de passe doit faire au moins ${LIMITS.passwordMin} caractères`,
+  })
+  @MaxLength(128)
+  password: string;
 }

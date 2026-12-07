@@ -1,12 +1,14 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { IonLabel, IonTabBar, IonTabButton, IonTabs } from '@ionic/angular';
+import { GuideOverlayComponent } from '../guide/guide-overlay.component';
+import { GuideService } from '../guide/guide.service';
 import { FR } from '../i18n/fr';
 import { TAB_ICONS } from './tab-icons';
 
 @Component({
   selector: 'telos-tabs',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonTabs, IonTabBar, IonTabButton, IonLabel],
+  imports: [IonTabs, IonTabBar, IonTabButton, IonLabel, GuideOverlayComponent],
   template: `
     <ion-tabs>
       <ion-tab-bar slot="bottom">
@@ -44,6 +46,7 @@ import { TAB_ICONS } from './tab-icons';
         </ion-tab-button>
       </ion-tab-bar>
     </ion-tabs>
+    <telos-guide-overlay />
   `,
   styles: `
     ion-tab-bar {
@@ -74,4 +77,10 @@ import { TAB_ICONS } from './tab-icons';
 export class TabsPage {
   protected readonly t = FR.tabs;
   protected readonly icons = TAB_ICONS;
+  private readonly guide = inject(GuideService);
+
+  /** Première connexion : la visite démarre une fois l'onglet Aujourd'hui affiché. */
+  ionViewDidEnter(): void {
+    setTimeout(() => void this.guide.startIfNew(), 600);
+  }
 }

@@ -13,6 +13,10 @@ export const LIMITS = {
   dailyGoalsWarningThreshold: 5,
   /** Jours d'historique d'humeur avant de débloquer les corrélations (V2). */
   correlationMinDays: 60,
+  /** Mot de passe oublié : code à 6 chiffres, valable 15 min, 5 essais. */
+  resetCodeLength: 6,
+  resetCodeMinutes: 15,
+  resetCodeAttempts: 5,
   /** Saisie vocale : taille maximale de l'enregistrement (octets) et durée (secondes). */
   voiceMaxBytes: 10 * 1024 * 1024,
   voiceMaxSeconds: 180,

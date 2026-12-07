@@ -9,12 +9,18 @@ import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { IdTokenVerifier } from './id-token.verifier.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
+import { Mailer } from '../mail/mailer.js';
+import { PasswordReset, PasswordResetSchema } from './password-reset.schema.js';
+import { PasswordResetService } from './password-reset.service.js';
 import { RefreshToken, RefreshTokenSchema } from './refresh-token.schema.js';
 
 @Module({
   imports: [
     UsersModule,
-    MongooseModule.forFeature([{ name: RefreshToken.name, schema: RefreshTokenSchema }]),
+    MongooseModule.forFeature([
+      { name: RefreshToken.name, schema: RefreshTokenSchema },
+      { name: PasswordReset.name, schema: PasswordResetSchema },
+    ]),
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => ({
@@ -23,6 +29,12 @@ import { RefreshToken, RefreshTokenSchema } from './refresh-token.schema.js';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, IdTokenVerifier, { provide: APP_GUARD, useClass: JwtAuthGuard }],
+  providers: [
+    AuthService,
+    IdTokenVerifier,
+    PasswordResetService,
+    Mailer,
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+  ],
 })
 export class AuthModule {}
