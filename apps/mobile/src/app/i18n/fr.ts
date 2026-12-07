@@ -139,6 +139,65 @@ export const FR = {
       `${done} objectif${done > 1 ? 's' : ''} sur ${total}`,
     averageMonth: (label: string) => `Humeur moyenne : ${label}`,
   },
+  correlations: {
+    title: 'Mes corrélations',
+    card: 'Mes corrélations',
+    caption: 'Ce qui va avec tes bonnes journées, sur les 12 derniers mois.',
+    lockedTitle: 'Pas assez de données',
+    lockedLeft: (n: number) => `Pas assez de données : encore ${n} jour${n > 1 ? 's' : ''}`,
+    lockedHint:
+      'Note ton humeur chaque soir. Au bout de 60 jours, je te montre ce qui va avec tes bonnes journées.',
+    lockedProgress: (n: number, total: number) => `${n} jours sur ${total}`,
+    unlockedTitle: 'Tu as débloqué tes corrélations',
+    unlockedText:
+      '60 jours d’humeurs ! Je peux enfin te montrer ce qui va avec tes bonnes journées.',
+    unlockedCta: 'Voir mes corrélations',
+    later: 'Plus tard',
+    average: (v: string) => `Humeur moyenne : ${v} sur 5`,
+    notEnough: 'Pas encore assez de jours pour comparer.',
+    allDone: {
+      title: 'Quand tu coches tout',
+      with: 'Tout coché',
+      without: 'Il en reste',
+    },
+    withGoals: {
+      title: 'Avec ou sans objectif',
+      with: 'Avec objectifs',
+      without: 'Sans objectif',
+    },
+    nextDay: {
+      title: 'Le lendemain',
+      with: 'Après une journée où tout est coché',
+      without: 'Après les autres journées',
+    },
+    overload: {
+      title: 'Les journées chargées',
+      with: 'Plus de 5 objectifs',
+      without: '5 objectifs ou moins',
+    },
+    verdict: {
+      better: (d: string) => `+${d} point d’humeur en moyenne.`,
+      worse: (d: string) => `−${d} point d’humeur en moyenne.`,
+      same: 'Pas de vraie différence.',
+    },
+    weekdays: 'Selon le jour de la semaine',
+    bestDay: (best: string, worst: string) =>
+      `Ton meilleur jour : le ${best}. Le plus dur : le ${worst}.`,
+    link: 'Lien entre objectifs cochés et humeur',
+    strength: {
+      strong: 'Fort',
+      moderate: 'Moyen',
+      weak: 'Faible',
+      none: 'Aucun',
+    },
+    linkHint: {
+      positive: 'Plus tu coches, meilleure est ton humeur.',
+      negative: 'Tes meilleures journées ne sont pas celles où tu coches le plus.',
+      none: 'Ton humeur ne dépend pas vraiment de tes objectifs cochés.',
+    },
+    days: (n: number) => `${n} jour${n > 1 ? 's' : ''}`,
+    mood: (v: string, days: string) => `${v} sur 5, ${days}`,
+  },
   review: {
     title: (month: string) => `Bilan de ${month}`,
     cta: 'Faire le bilan du mois',

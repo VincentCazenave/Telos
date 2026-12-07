@@ -17,6 +17,10 @@ import { FR } from '../../i18n/fr';
         <span class="title">{{ t.yearCard }}</span>
         <span class="link">{{ t.open }}</span>
       </a>
+      <a class="telos-card moods" routerLink="/tabs/annee/correlations">
+        <span class="title">{{ c.card }}</span>
+        <span class="link">{{ t.open }}</span>
+      </a>
     </telos-period-goals>
   `,
   styles: `
@@ -40,6 +44,7 @@ import { FR } from '../../i18n/fr';
 })
 export class YearPage {
   protected readonly t = FR.moods;
+  protected readonly c = FR.correlations;
   private readonly view = viewChild.required(PeriodGoalsPage);
 
   ionViewWillEnter(): void {
