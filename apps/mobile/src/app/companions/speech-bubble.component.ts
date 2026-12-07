@@ -22,11 +22,25 @@ import { CompanionComponent } from './companion.component';
       margin: 0;
       background: var(--telos-surface);
       border: 1px solid var(--telos-border);
-      border-radius: 16px 16px 16px 4px;
+      border-radius: 18px 16px 18px 14px;
       padding: 10px 12px;
       font-size: 15px;
       line-height: 1.4;
       color: var(--telos-text);
+      position: relative;
+    }
+    /* Queue de la bulle, tournée vers le compagnon. */
+    .bubble::before {
+      content: '';
+      position: absolute;
+      left: -7px;
+      bottom: 16px;
+      width: 12px;
+      height: 12px;
+      background: inherit;
+      border-left: 1px solid var(--telos-border);
+      border-bottom: 1px solid var(--telos-border);
+      transform: rotate(45deg) skew(8deg, 8deg);
     }
   `,
 })

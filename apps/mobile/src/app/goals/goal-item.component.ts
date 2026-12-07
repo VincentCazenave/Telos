@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { IonIcon } from '@ionic/angular';
 import type { Goal } from '@telos/shared';
 import { addIcons } from 'ionicons';
-import { checkmarkOutline, chevronForwardOutline } from 'ionicons/icons';
+import { chevronForwardOutline } from 'ionicons/icons';
 import { FR } from '../i18n/fr';
 
 /** Une ligne d'objectif : case à cocher (44 px) et titre qui ouvre l'édition. */
@@ -21,7 +21,9 @@ import { FR } from '../i18n/fr';
       (click)="toggled.emit(goal())"
     >
       @if (goal().done) {
-        <ion-icon name="checkmark-outline" aria-hidden="true" />
+        <svg class="tick" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5.5 12.8c1.6 1.2 2.9 2.7 4 4.4 2.4-4.6 5.2-8.1 9-10.6" />
+        </svg>
       }
     </button>
     <button
@@ -67,7 +69,8 @@ import { FR } from '../i18n/fr';
       content: '';
       position: absolute;
       inset: 10px;
-      border-radius: 8px;
+      /* Coins inégaux : une case tracée à la main. */
+      border-radius: 9px 7px 10px 6px;
       border: 2px solid var(--telos-border);
       background: var(--telos-surface);
       transition:
@@ -79,11 +82,26 @@ import { FR } from '../i18n/fr';
       background: var(--telos-primary);
       animation: pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
     }
-    .check ion-icon {
+    /* La coche se trace d'un geste. */
+    .tick {
       position: relative;
-      color: var(--telos-on-primary);
-      font-size: 18px;
-      animation: pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) 0.05s both;
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: var(--telos-on-primary);
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 22;
+      animation: draw 0.35s ease-out 0.08s both;
+    }
+    @keyframes draw {
+      from {
+        stroke-dashoffset: 22;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
     }
     @keyframes pop {
       0% {
@@ -144,6 +162,6 @@ export class GoalItemComponent {
   protected readonly t = FR.goals;
 
   constructor() {
-    addIcons({ checkmarkOutline, chevronForwardOutline });
+    addIcons({ chevronForwardOutline });
   }
 }

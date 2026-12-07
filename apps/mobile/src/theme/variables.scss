@@ -15,6 +15,8 @@
   --telos-gap: 16px;
 
   --telos-bg: #f4f1e8;
+  /* Grain de papier très léger sur le fond : moins « écran », plus carnet. */
+  --telos-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E");
   --telos-surface: #ffffff;
   --telos-text: #1f2a22;
   --telos-text-muted: #56625a;
@@ -85,6 +87,7 @@
 
 :root.ion-palette-dark {
   --telos-bg: #14122b;
+  --telos-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.16 0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23n)'/%3E%3C/svg%3E");
   --telos-surface: #221f45;
   --telos-text: #f3f0ff;
   --telos-text-muted: #b4aed6;

@@ -1,30 +1,45 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { IonIcon, IonLabel, IonTabBar, IonTabButton, IonTabs } from '@ionic/angular';
-import { addIcons } from 'ionicons';
-import { calendarOutline, gridOutline, personCircleOutline, sunnyOutline } from 'ionicons/icons';
+import { IonLabel, IonTabBar, IonTabButton, IonTabs } from '@ionic/angular';
 import { FR } from '../i18n/fr';
+import { TAB_ICONS } from './tab-icons';
 
 @Component({
   selector: 'telos-tabs',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel],
+  imports: [IonTabs, IonTabBar, IonTabButton, IonLabel],
   template: `
     <ion-tabs>
       <ion-tab-bar slot="bottom">
         <ion-tab-button tab="aujourdhui">
-          <ion-icon name="sunny-outline" aria-hidden="true" />
+          <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+            @for (d of icons.today; track d) {
+              <path [attr.d]="d" />
+            }
+          </svg>
           <ion-label>{{ t.today }}</ion-label>
         </ion-tab-button>
         <ion-tab-button tab="mois">
-          <ion-icon name="calendar-outline" aria-hidden="true" />
+          <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+            @for (d of icons.month; track d) {
+              <path [attr.d]="d" />
+            }
+          </svg>
           <ion-label>{{ t.month }}</ion-label>
         </ion-tab-button>
         <ion-tab-button tab="annee">
-          <ion-icon name="grid-outline" aria-hidden="true" />
+          <svg class="tab-icon dots" viewBox="0 0 24 24" aria-hidden="true">
+            @for (d of icons.year; track d) {
+              <path [attr.d]="d" />
+            }
+          </svg>
           <ion-label>{{ t.year }}</ion-label>
         </ion-tab-button>
         <ion-tab-button tab="profil">
-          <ion-icon name="person-circle-outline" aria-hidden="true" />
+          <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+            @for (d of icons.profile; track d) {
+              <path [attr.d]="d" />
+            }
+          </svg>
           <ion-label>{{ t.profile }}</ion-label>
         </ion-tab-button>
       </ion-tab-bar>
@@ -35,12 +50,28 @@ import { FR } from '../i18n/fr';
       border-top: 1px solid var(--telos-border);
       min-height: 56px;
     }
+    .tab-icon {
+      width: 26px;
+      height: 26px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      margin-bottom: 2px;
+    }
+    /* Mêmes proportions qu'avec les icônes Ionic : sans ion-icon, le libellé grossit. */
+    ion-label {
+      font-size: 12px;
+      margin: 2px 0 0;
+    }
+    /* La grille de l'année est faite de points : trait plus épais. */
+    .tab-icon.dots {
+      stroke-width: 3.6;
+    }
   `,
 })
 export class TabsPage {
   protected readonly t = FR.tabs;
-
-  constructor() {
-    addIcons({ sunnyOutline, calendarOutline, gridOutline, personCircleOutline });
-  }
+  protected readonly icons = TAB_ICONS;
 }
