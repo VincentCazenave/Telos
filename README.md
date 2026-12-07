@@ -25,7 +25,9 @@ npm start -w @telos/mobile               # http://localhost:8100, API attendue s
 npm test -w @telos/mobile                # tests des services (Jest)
 ```
 
-Ionic 9 + Angular 22 (composants standalone, signals) + Capacitor 9. Les projets natifs iOS / Android seront générés au lot 8 (`npx cap add ios|android`, Node 24 requis par le CLI Capacitor 9).
+Ionic 9 + Angular 22 (composants standalone, signals) + Capacitor 9. Projets natifs, APK de test et publication : [`docs/sortie.md`](docs/sortie.md).
+
+Déploiement de l'API (Scaleway + MongoDB Atlas) : [`docs/deploiement.md`](docs/deploiement.md).
 
 ## API (`apps/api`)
 

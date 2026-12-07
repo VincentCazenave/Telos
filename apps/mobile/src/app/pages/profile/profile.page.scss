@@ -1,0 +1,78 @@
+@use '../page-common';
+
+.companion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.grow {
+  flex: 1;
+}
+
+.picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 80px;
+  border-radius: 14px;
+  border: 2px solid var(--telos-border);
+  background: var(--telos-surface);
+  color: var(--telos-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+
+  &.selected {
+    border-color: var(--telos-primary);
+    background: var(--telos-soft);
+  }
+}
+
+.field {
+  --background: var(--telos-bg);
+  --padding-start: 14px;
+  min-height: 56px;
+  border: 1px solid var(--telos-border);
+  border-radius: var(--telos-radius-control);
+}
+
+.card-title {
+  margin-bottom: 8px;
+}
+
+.reminder {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+
+  ion-toggle {
+    flex: 1;
+    --track-background-checked: var(--telos-primary);
+  }
+
+  &.column {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+}
+
+.time {
+  width: 110px;
+  flex: none;
+  --background: var(--telos-bg);
+  --padding-start: 10px;
+  border: 1px solid var(--telos-border);
+  border-radius: var(--telos-radius-control);
+}

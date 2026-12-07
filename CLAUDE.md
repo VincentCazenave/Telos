@@ -189,6 +189,8 @@ Onglets en bas : **Aujourd'hui, Mois, Année, Profil**. Écrans : connexion, onb
 
 ## 8. À prévoir
 
+Déploiement : [`docs/deploiement.md`](docs/deploiement.md). Sortie sur les stores : [`docs/sortie.md`](docs/sortie.md).
+
 - Compte **Apple Developer** (99 $/an) et **Google Play Console** (25 $) avant le lot 8.
 - Builds iOS : un Mac avec Xcode, ou un service de build cloud (runners macOS GitHub Actions, Codemagic, Appflow).
 - Contenu de l'offre freemium.

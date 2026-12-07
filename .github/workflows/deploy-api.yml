@@ -1,0 +1,51 @@
+# Déploie l'API sur Scaleway Serverless Containers (lancement manuel).
+# Secrets à créer dans GitHub (Settings → Secrets and variables → Actions) :
+#   SCW_ACCESS_KEY, SCW_SECRET_KEY, SCW_DEFAULT_PROJECT_ID,
+#   SCW_REGISTRY_NAMESPACE (ex. telos), SCW_CONTAINER_ID
+# Les variables d'environnement de l'API (MONGODB_URI, JWT_ACCESS_SECRET…) se règlent
+# dans la console Scaleway, sur le conteneur (secrets chiffrés). Voir docs/deploiement.md.
+name: Déployer l'API
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-api
+  cancel-in-progress: false
+
+env:
+  REGION: fr-par
+  IMAGE: rg.fr-par.scw.cloud/${{ secrets.SCW_REGISTRY_NAMESPACE }}/telos-api
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Connexion au registre Scaleway
+        run: echo "${{ secrets.SCW_SECRET_KEY }}" | docker login rg.fr-par.scw.cloud -u nologin --password-stdin
+
+      - name: Construction et envoi de l'image
+        run: |
+          docker build -f apps/api/Dockerfile -t "$IMAGE:${GITHUB_SHA::7}" -t "$IMAGE:latest" .
+          docker push "$IMAGE:${GITHUB_SHA::7}"
+          docker push "$IMAGE:latest"
+
+      - name: Installation du CLI Scaleway
+        uses: scaleway/action-scw@v0
+        with:
+          save-config: true
+          export-config: true
+          version: latest
+          access-key: ${{ secrets.SCW_ACCESS_KEY }}
+          secret-key: ${{ secrets.SCW_SECRET_KEY }}
+          default-project-id: ${{ secrets.SCW_DEFAULT_PROJECT_ID }}
+          default-region: fr-par
+
+      - name: Déploiement de la nouvelle image
+        run: |
+          scw container container update "${{ secrets.SCW_CONTAINER_ID }}" \
+            image="$IMAGE:${GITHUB_SHA::7}" region=$REGION
+          scw container container redeploy "${{ secrets.SCW_CONTAINER_ID }}" region=$REGION

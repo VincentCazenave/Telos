@@ -69,3 +69,8 @@ ion-modal.telos-sheet {
 ion-modal.telos-sheet::part(content) {
   border-radius: var(--telos-radius-sheet) var(--telos-radius-sheet) 0 0;
 }
+
+ion-note:not([color]) {
+  color: var(--telos-text-muted);
+  font-size: 14px;
+}

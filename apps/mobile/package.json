@@ -8,7 +8,9 @@
     "build": "ng build",
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
     "test": "jest",
-    "cap:sync": "ng build && cap sync"
+    "cap:sync": "ng build && cap sync",
+    "cap:android": "ng build && cap sync android && cap open android",
+    "cap:ios": "ng build && cap sync ios && cap open ios"
   },
   "devDependencies": {
     "@angular/build": "~22.3.0",
