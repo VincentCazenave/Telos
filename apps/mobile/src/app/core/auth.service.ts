@@ -73,6 +73,18 @@ export class AuthService {
     );
   }
 
+  /** Demande un code par email. L'API répond pareil que le compte existe ou non. */
+  async forgotPassword(email: string): Promise<void> {
+    await firstValueFrom(this.http.post<void>(`${this.api}/auth/password/forgot`, { email }));
+  }
+
+  /** Change le mot de passe avec le code reçu, puis ouvre une session. */
+  async resetPassword(payload: { email: string; code: string; password: string }): Promise<User> {
+    return this.open(
+      await firstValueFrom(this.http.post<AuthResult>(`${this.api}/auth/password/reset`, payload)),
+    );
+  }
+
   async register(payload: RegisterPayload): Promise<User> {
     return this.open(
       await firstValueFrom(this.http.post<AuthResult>(`${this.api}/auth/register`, payload)),

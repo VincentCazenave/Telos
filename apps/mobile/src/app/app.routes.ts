@@ -14,6 +14,11 @@ export const routes: Routes = [
     loadComponent: () => import('./auth/login.page').then((m) => m.LoginPage),
   },
   {
+    path: 'mot-de-passe-oublie',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./auth/forgot-password.page').then((m) => m.ForgotPasswordPage),
+  },
+  {
     path: 'wrap/:year',
     canActivate: [authGuard],
     loadComponent: () => import('./wrap/wrap.page').then((m) => m.WrapPage),

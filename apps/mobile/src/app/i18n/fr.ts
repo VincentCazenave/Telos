@@ -26,6 +26,24 @@ export const FR = {
     invalid: (min: number) =>
       `Entre un email valide et un mot de passe de ${min} caractères minimum.`,
     logout: 'Se déconnecter',
+    forgot: 'Mot de passe oublié ?',
+  },
+  reset: {
+    title: 'Mot de passe oublié',
+    back: 'Retour à la connexion',
+    askHint:
+      'Donne-moi ton email : je t’envoie un code à 6 chiffres pour choisir un nouveau mot de passe.',
+    send: 'Recevoir un code',
+    sentHint: (email: string, minutes: number) =>
+      `Si un compte existe pour ${email}, un code vient d’y être envoyé. Il reste valable ${minutes} minutes.`,
+    code: 'Code reçu par email',
+    newPassword: 'Nouveau mot de passe',
+    save: 'Changer le mot de passe',
+    resend: 'Renvoyer un code',
+    changeEmail: 'Changer d’email',
+    invalidEmail: 'Entre un email valide.',
+    invalidForm: (digits: number, min: number) =>
+      `Entre le code à ${digits} chiffres et un mot de passe de ${min} caractères minimum.`,
   },
   onboarding: {
     stepLabel: (n: number, total: number) => `Étape ${n} sur ${total}`,
