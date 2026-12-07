@@ -16,6 +16,7 @@ import { AuthService } from '../../core/auth.service';
 import { DaysApi } from '../../core/days.api';
 import { formatPeriod } from '../../core/format';
 import { GoalsApi } from '../../core/goals.api';
+import { Reminders } from '../../core/reminders';
 import { Today } from '../../core/today';
 import { EveningSheet } from '../../evening/evening-sheet.service';
 import { GoalItemComponent } from '../../goals/goal-item.component';
@@ -49,6 +50,8 @@ export class TodayPage {
   private readonly evening = inject(EveningSheet);
   private readonly today = inject(Today);
   private readonly correlations = inject(CorrelationsService);
+  private readonly reminders = inject(Reminders);
+  private tomorrowGoals: Goal[] = [];
   private readonly avatar = viewChild(CompanionComponent);
 
   protected readonly t = FR.goals;
@@ -129,6 +132,7 @@ export class TodayPage {
     if (!goal.done) this.avatar()?.cheer();
     try {
       replace(await this.goalsApi.update(goal.id, { done: !goal.done }));
+      if (goal.essential) void this.syncReminders();
     } catch (error) {
       flip(goal.done);
       this.error.set(errorMessage(error));
@@ -165,6 +169,18 @@ export class TodayPage {
     return parent ? `${this.t.parentPrefix[goal.horizon]} : ${parent.title}` : null;
   }
 
+  /** Le rappel de 18 h cite l'essentiel encore à faire (aujourd'hui et demain). */
+  private async syncReminders(): Promise<void> {
+    const user = this.user();
+    if (!user) return;
+    const open = (list: Goal[]): string[] =>
+      list.filter((g) => g.essential && !g.done).map((g) => g.title);
+    await this.reminders.sync(user, {
+      [this.dayKey()]: open(this.goals()),
+      [this.today.tomorrow()]: open(this.tomorrowGoals),
+    });
+  }
+
   private async load(): Promise<void> {
     const day = this.dayKey();
     const month = day.slice(0, 7);
@@ -182,6 +198,8 @@ export class TodayPage {
       this.parents.set(new Map([...monthGoals, ...yearGoals].map((g) => [g.id, g])));
       this.entry.set(entry);
       this.tomorrowCount.set(tomorrow.length);
+      this.tomorrowGoals = tomorrow;
+      void this.syncReminders();
       this.error.set(null);
       void this.correlations.checkUnlock();
     } catch (error) {

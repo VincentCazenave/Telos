@@ -9,6 +9,7 @@ const goal: Goal = {
   horizon: 'day',
   periodKey: '2026-12-07',
   done: false,
+  essential: false,
   order: 0,
   createdAt: 'x',
   updatedAt: 'x',

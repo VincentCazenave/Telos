@@ -11,6 +11,7 @@ export function toPublicGoal(doc: GoalDocument): PublicGoal {
     periodKey: doc.periodKey,
     ...(doc.parentId ? { parentId: doc.parentId.toString() } : {}),
     done: doc.done,
+    essential: doc.essential ?? false,
     ...(doc.doneAt ? { doneAt: doc.doneAt.toISOString() } : {}),
     order: doc.order,
     createdAt: doc.createdAt.toISOString(),

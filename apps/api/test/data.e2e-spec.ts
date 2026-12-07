@@ -183,6 +183,46 @@ describe('objectifs liés', () => {
     );
   });
 
+  it('essentiels : 3 par période au plus, listés en premier', async () => {
+    const key = '2027-09-03';
+    const a = await createGoal(alice, { title: 'A', horizon: 'day', periodKey: key });
+    const b = await createGoal(alice, {
+      title: 'B',
+      horizon: 'day',
+      periodKey: key,
+      essential: true,
+    });
+    expect(b.essential).toBe(true);
+    expect(a.essential).toBe(false);
+    await createGoal(alice, { title: 'C', horizon: 'day', periodKey: key, essential: true });
+    await as(alice).patch(`/goals/${a.id}`, { essential: true }).expect(200);
+    const list = await as(alice).get(`/goals?horizon=day&periodKey=${key}`).expect(200);
+    expect(list.body.map((g: { title: string }) => g.title)).toEqual(['A', 'B', 'C']);
+
+    const res = await as(alice)
+      .post('/goals', { title: 'D', horizon: 'day', periodKey: key, essential: true })
+      .expect(422);
+    expect(res.body.message).toMatch(/3 objectifs essentiels/);
+    const d = await createGoal(alice, { title: 'D', horizon: 'day', periodKey: key });
+    await as(alice).patch(`/goals/${d.id}`, { essential: true }).expect(422);
+    // Réenregistrer un essentiel ne compte pas contre lui-même.
+    await as(alice).patch(`/goals/${a.id}`, { essential: true, title: 'A bis' }).expect(200);
+    // Un autre jour a sa propre limite.
+    await createGoal(alice, {
+      title: 'E',
+      horizon: 'day',
+      periodKey: '2027-09-04',
+      essential: true,
+    });
+    // Reporter un essentiel vers un jour plein d'essentiels : refusé.
+    const other = '2027-09-05';
+    for (const t of ['F', 'G', 'H']) {
+      await createGoal(alice, { title: t, horizon: 'day', periodKey: other, essential: true });
+    }
+    await as(alice).patch(`/goals/${b.id}`, { periodKey: other }).expect(422);
+    await as(alice).patch(`/goals/${b.id}`, { periodKey: other, essential: false }).expect(200);
+  });
+
   it('calcule la progression', async () => {
     const a = await createGoal(alice, { title: 'A', horizon: 'month', periodKey: '2027-08' });
     await createGoal(alice, { title: 'B', horizon: 'month', periodKey: '2027-08' });

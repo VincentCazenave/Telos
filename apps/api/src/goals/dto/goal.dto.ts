@@ -39,6 +39,10 @@ export class CreateGoalDto {
   @IsOptional()
   @IsMongoId({ message: 'parentId invalide' })
   parentId?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  essential?: boolean;
 }
 
 export class UpdateGoalDto {
@@ -59,6 +63,10 @@ export class UpdateGoalDto {
   @IsOptional()
   @IsBoolean()
   done?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  essential?: boolean;
 
   @IsOptional()
   @IsInt()

@@ -27,6 +27,8 @@ export interface CompanionTexts {
   eveningPrompt: string;
   /** Réaction à l'humeur choisie le soir, de 1 (très dur) à 5 (super). */
   moodReplies: readonly [string, string, string, string, string];
+  /** Rappel de 18 h quand un objectif essentiel n'est pas coché ; `{goal}` est son titre. */
+  essentialReminder: string;
   /** Notifications (rappels locaux et push), partagées avec l'API. */
   notifications: Record<NotificationKind, NotificationText>;
 }

@@ -95,6 +95,10 @@ export const FR = {
     editTitle: "Modifier l'objectif",
     horizon: 'Horizon',
     horizons: { day: 'Jour', month: 'Mois', year: 'Année' },
+    essential: 'Essentiel',
+    essentialHint: (name: string, max: number) =>
+      `Jusqu’à ${max} par période. Ils passent en tête et ${name} te les rappelle.`,
+    essentialMark: 'essentiel',
     title: 'Titre',
     description: 'Description (facultatif)',
     descriptionHint: 'Ex. : au parc, avant 9 h',

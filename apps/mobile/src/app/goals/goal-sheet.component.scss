@@ -60,3 +60,12 @@
   border-radius: var(--telos-radius-control);
   max-width: 100%;
 }
+
+.essential ion-toggle {
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.star {
+  color: var(--telos-primary);
+}

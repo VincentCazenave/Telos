@@ -10,6 +10,7 @@ export interface NewGoal {
   horizon: Horizon;
   periodKey: string;
   parentId?: string;
+  essential?: boolean;
 }
 
 export interface GoalChanges {
@@ -19,6 +20,7 @@ export interface GoalChanges {
   order?: number;
   periodKey?: string;
   parentId?: string | null;
+  essential?: boolean;
 }
 
 /** Appels de l'API pour les objectifs. */

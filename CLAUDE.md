@@ -40,6 +40,7 @@ Principe directeur : **simple et rapide**. Ouvrir l'app, cocher, noter sa soiré
 ### Règles produit décidées
 
 - Pas de limite stricte d'objectifs par jour : plafond technique à **20**. Au-delà de **5**, le compagnon prévient que trop d'objectifs peut être contre-productif.
+- Objectifs **essentiels** (étoile) : 3 au plus par période (422 au-delà), listés en premier ; le rappel de 18 h cite l'essentiel du jour non coché.
 - Le sélecteur d'humeur montre **les 5 états du compagnon choisi**, avec libellé et couleur (jamais la couleur seule).
 
 ### V2 (ne pas développer maintenant)
@@ -109,7 +110,7 @@ Goal {
   horizon: 'year' | 'month' | 'day'
   periodKey           // 'YYYY' | 'YYYY-MM' | 'YYYY-MM-DD'
   parentId?           // objectif de l'horizon supérieur
-  done, doneAt?, order, createdAt, updatedAt
+  done, doneAt?, essential (défaut false), order, createdAt, updatedAt
 }
 
 DayEntry {

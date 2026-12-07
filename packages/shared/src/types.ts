@@ -49,6 +49,8 @@ export interface Goal {
   parentId?: Id;
   done: boolean;
   doneAt?: IsoDateTime;
+  /** Marqué d'une étoile : un des 1 à 3 objectifs essentiels de la période. */
+  essential: boolean;
   order: number;
   createdAt: IsoDateTime;
   updatedAt: IsoDateTime;
