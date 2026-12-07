@@ -1,0 +1,82 @@
+<ion-content class="telos-page">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content />
+  </ion-refresher>
+
+  <header class="head">
+    <div>
+      <p class="telos-caption date">{{ dateLabel() }}</p>
+      <h1 class="telos-screen-title">{{ t.hello(user()?.name) }}</h1>
+    </div>
+    <telos-add-button [label]="t.add" [disabled]="full()" (pressed)="add()" />
+  </header>
+
+  @if (notice()) {
+  <ion-note class="block" role="status">{{ notice() }}</ion-note>
+  } @if (error()) {
+  <ion-note class="block" color="danger" role="alert">{{ error() }}</ion-note>
+  } @if (companion(); as c) {
+  <div class="speech block">
+    <telos-companion [companion]="c.id" [mood]="companionMood()" [size]="60" decorative />
+    <p class="bubble" aria-live="polite">{{ line() }}</p>
+  </div>
+  }
+
+  <section class="telos-card block stack">
+    <div class="card-head">
+      <h2 class="card-title">{{ t.todayTitle }}</h2>
+      @if (progress().total > 0) {
+      <span class="telos-display count">{{ progress().done }}/{{ progress().total }}</span>
+      }
+    </div>
+    @if (progress().total > 0) {
+    <telos-progress-bar [percent]="progress().percent" [label]="t.todayTitle" />
+    @for (g of goals(); track g.id) {
+    <telos-goal-item
+      [goal]="g"
+      [subtitle]="subtitle(g)"
+      (toggled)="toggle($event)"
+      (opened)="edit($event)"
+    />
+    } } @else if (loaded()) {
+    <button type="button" class="empty" (click)="add()">+ {{ t.add }}</button>
+    }
+  </section>
+
+  @if (companion(); as c) {
+  <section class="telos-card block stack">
+    <div class="card-head">
+      <h2 class="card-title">{{ t.eveningCard(c.name) }}</h2>
+      <button type="button" class="link" (click)="openEvening()">
+        {{ entry() ? t.editEvening : t.fill }}
+      </button>
+    </div>
+    <p class="telos-caption">{{ t.eveningHint }}</p>
+    <div class="chips">
+      <span class="chip">{{ moodLabel() }}</span>
+      <span class="chip">{{ t.tomorrowCount(tomorrowCount()) }}</span>
+    </div>
+  </section>
+  }
+
+  <section class="telos-card block stack">
+    <div class="card-head">
+      <h2 class="card-title">{{ t.thisMonth }}</h2>
+      @if (monthProgress().total > 0) {
+      <span class="telos-caption">{{ monthProgress().percent }} %</span>
+      }
+    </div>
+    @if (monthProgress().total > 0) {
+    <telos-progress-bar [percent]="monthProgress().percent" [height]="6" [label]="t.thisMonth" />
+    @for (g of monthGoals(); track g.id) {
+    <telos-goal-item
+      [goal]="g"
+      [subtitle]="subtitle(g)"
+      (toggled)="toggle($event)"
+      (opened)="edit($event)"
+    />
+    } } @else {
+    <p class="telos-caption">{{ t.noMonthGoals }}</p>
+    }
+  </section>
+</ion-content>

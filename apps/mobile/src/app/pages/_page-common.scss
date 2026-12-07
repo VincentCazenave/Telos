@@ -1,0 +1,101 @@
+// Styles partagés des écrans d'onglet.
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.date {
+  margin: 0 0 4px;
+}
+
+.block {
+  display: block;
+  margin-top: var(--telos-gap);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+  font-family: var(--telos-font-body);
+}
+
+.count {
+  font-size: 18px;
+}
+
+.speech {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.bubble {
+  flex: 1;
+  margin: 0;
+  background: var(--telos-surface);
+  border: 1px solid var(--telos-border);
+  border-radius: 16px 16px 16px 4px;
+  padding: 10px 12px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.empty {
+  min-height: 52px;
+  border-radius: var(--telos-radius-control);
+  border: 2px dashed var(--telos-border);
+  background: none;
+  color: var(--telos-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.link {
+  min-height: 44px;
+  background: none;
+  border: 0;
+  color: var(--telos-primary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--telos-soft);
+  color: var(--telos-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.telos-caption {
+  margin: 0;
+}
+
+ion-content::part(scroll) {
+  padding-bottom: 24px;
+}

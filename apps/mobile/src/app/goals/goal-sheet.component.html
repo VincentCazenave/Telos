@@ -1,0 +1,105 @@
+<ion-content class="sheet">
+  <div class="handle" aria-hidden="true"></div>
+  <h2 class="telos-display heading">{{ editing() ? t.editTitle : t.newTitle }}</h2>
+
+  @if (!editing()) {
+    <div class="group">
+      <span class="label" id="horizon-label">{{ t.horizon }}</span>
+      <ion-segment
+        aria-labelledby="horizon-label"
+        [value]="horizon()"
+        (ionChange)="setHorizon($event.detail.value)"
+      >
+        @for (h of horizons; track h) {
+          <ion-segment-button [value]="h">
+            <ion-label>{{ t.horizons[h] }}</ion-label>
+          </ion-segment-button>
+        }
+      </ion-segment>
+    </div>
+  }
+
+  <ion-input
+    class="field"
+    labelPlacement="stacked"
+    [label]="t.title"
+    [maxlength]="titleMax"
+    [ngModel]="title()"
+    (ngModelChange)="title.set($event ?? '')"
+  />
+  <ion-input
+    class="field"
+    labelPlacement="stacked"
+    [label]="t.description"
+    [placeholder]="t.descriptionHint"
+    [maxlength]="descriptionMax"
+    [ngModel]="description()"
+    (ngModelChange)="description.set($event ?? '')"
+  />
+
+  @if (parentHorizon()) {
+    <ion-select
+      class="field"
+      labelPlacement="stacked"
+      interface="action-sheet"
+      [label]="t.parent"
+      [cancelText]="t.cancel"
+      [value]="parentId()"
+      (ionChange)="parentId.set($event.detail.value ?? '')"
+    >
+      <ion-select-option value="">{{ t.noParent }}</ion-select-option>
+      @for (p of parents(); track p.id) {
+        <ion-select-option [value]="p.id"
+          >{{ t.parentPrefix[horizon()] }} : {{ parentLabel(p) }}</ion-select-option
+        >
+      }
+    </ion-select>
+  }
+
+  @if (!editing() && horizon() === 'day') {
+    <div class="group">
+      <span class="label" id="when-label">{{ t.when }}</span>
+      <ion-segment
+        aria-labelledby="when-label"
+        [value]="isToday() ? 'today' : 'tomorrow'"
+        (ionChange)="setWhen($event.detail.value)"
+      >
+        <ion-segment-button value="today"
+          ><ion-label>{{ t.today }}</ion-label></ion-segment-button
+        >
+        <ion-segment-button value="tomorrow"
+          ><ion-label>{{ t.tomorrow }}</ion-label></ion-segment-button
+        >
+      </ion-segment>
+    </div>
+  }
+
+  @if (status() === 'warning' && companion(); as c) {
+    <telos-speech-bubble [companion]="c.id" [text]="c.texts.tooManyGoals" [mood]="2" [size]="44" />
+  }
+  @if (full()) {
+    <ion-note color="danger" role="alert">{{ t.full }}</ion-note>
+  }
+  @if (error()) {
+    <ion-note color="danger" role="alert">{{ error() }}</ion-note>
+  }
+
+  <ion-button expand="block" [disabled]="busy() || full() || !title().trim()" (click)="save()">
+    {{ editing() ? t.update : t.save }}
+  </ion-button>
+
+  @if (editing()) {
+    <div class="secondary">
+      @if (data.goal?.horizon === 'day') {
+        <ion-button fill="clear" [disabled]="busy()" (click)="postpone()">{{
+          t.postpone
+        }}</ion-button>
+      }
+      <ion-button fill="clear" color="danger" [disabled]="busy()" (click)="remove()">{{
+        t.delete
+      }}</ion-button>
+    </div>
+  } @else {
+    <ion-button expand="block" fill="clear" (click)="cancel()">{{ t.cancel }}</ion-button>
+  }
+</ion-content>
