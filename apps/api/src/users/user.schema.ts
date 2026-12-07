@@ -1,0 +1,53 @@
+import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
+import {
+  COMPANIONS,
+  type CompanionId,
+  DEFAULT_REMINDERS,
+  type ReminderSettings,
+  THEME_PREFERENCES,
+  type ThemePreference,
+} from '@telos/shared';
+import type { HydratedDocument } from 'mongoose';
+
+@Schema({ _id: false })
+export class Reminders implements ReminderSettings {
+  @Prop({ type: String, default: DEFAULT_REMINDERS.dayAt })
+  dayAt: string | null;
+
+  @Prop({ type: String, default: DEFAULT_REMINDERS.eveningAt })
+  eveningAt: string | null;
+
+  @Prop({ type: Boolean, default: DEFAULT_REMINDERS.monthEnabled })
+  monthEnabled: boolean;
+}
+const RemindersSchema = SchemaFactory.createForClass(Reminders);
+
+@Schema({ timestamps: true, collection: 'users' })
+export class User {
+  @Prop({ required: true, unique: true, lowercase: true, trim: true })
+  email: string;
+
+  @Prop({ required: true, select: false })
+  passwordHash: string;
+
+  @Prop({ trim: true })
+  name?: string;
+
+  @Prop({ type: String, enum: COMPANIONS, default: 'grain' })
+  companion: CompanionId;
+
+  @Prop({ type: String, enum: THEME_PREFERENCES, default: 'system' })
+  theme: ThemePreference;
+
+  @Prop({ type: RemindersSchema, default: () => ({ ...DEFAULT_REMINDERS }) })
+  reminders: Reminders;
+
+  @Prop({ default: 'Europe/Paris' })
+  timezone: string;
+
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export type UserDocument = HydratedDocument<User>;
+export const UserSchema = SchemaFactory.createForClass(User);

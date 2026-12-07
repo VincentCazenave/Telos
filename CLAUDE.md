@@ -70,7 +70,7 @@ Si une demande sort de ce périmètre, le signaler avant de coder.
 | Auth            | JWT (access token court + refresh token), mots de passe hashés (argon2)                                                               |
 | Validation      | DTO NestJS + class-validator                                                                                                          |
 | Types partagés  | Package `@telos/shared` (`packages/shared`)                                                                                           |
-| Tests           | Jest (shared, API, services front)                                                                                                    |
+| Tests           | Jest (shared, services front), Vitest + SWC (API : NestJS 12 est en ESM), e2e sur MongoDB en mémoire                                  |
 | CI              | GitHub Actions : lint, typecheck, tests à chaque PR                                                                                   |
 
 ### Organisation du repo (npm workspaces)

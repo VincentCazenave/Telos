@@ -10,12 +10,30 @@ Prérequis : Node.js 22 (`nvm use`).
 
 ```bash
 npm install
+npm run build       # compile les packages (à faire avant typecheck et tests)
 npm run lint        # ESLint
 npm run typecheck   # TypeScript strict
-npm test            # Jest
-npm run build       # compile les packages
+npm test            # Jest (shared) et Vitest (API, e2e compris)
 npm run format      # Prettier
 ```
+
+## API (`apps/api`)
+
+```bash
+cp apps/api/.env.example apps/api/.env   # puis renseigner MONGODB_URI et JWT_ACCESS_SECRET
+npm run build -w @telos/shared
+npm run start:dev -w @telos/api          # http://localhost:3000/health
+npm run test:unit -w @telos/api          # tests unitaires
+npm run test:e2e -w @telos/api           # e2e : télécharge MongoDB au premier lancement
+```
+
+Image Docker (Scaleway Serverless Containers), depuis la racine :
+
+```bash
+docker build -f apps/api/Dockerfile -t telos-api .
+```
+
+Routes du lot 2 : `POST /auth/register | login | refresh | logout`, `GET | PATCH | DELETE /me`, `GET /health`.
 
 ## Structure
 

@@ -22,6 +22,7 @@ jobs:
       - run: npm ci
       - run: npm run format:check
       - run: npm run lint
+      # @telos/shared est compilé d'abord : l'API l'importe depuis dist/.
+      - run: npm run build
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build
