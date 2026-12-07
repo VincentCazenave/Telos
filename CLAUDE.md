@@ -132,6 +132,7 @@ Les dates sont calculées dans le **fuseau de l'utilisateur, côté client** : l
 
 ```
 POST   /auth/register | /auth/login | /auth/refresh | /auth/logout
+POST   /auth/password/forgot { email }  → 204    POST /auth/password/reset { email, code, password }  # code 6 chiffres, 15 min, 5 essais
 POST   /auth/social   { provider: 'google'|'apple', idToken, ...profil }  # V2, voir docs/connexion-sociale.md
 GET    /me    PATCH /me    DELETE /me      # DELETE supprime aussi goals, days, reviews
 

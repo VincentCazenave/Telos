@@ -82,6 +82,13 @@ export class AuthService {
     return { ...(await this.issue(user._id, toPublicUser(user))), created: true };
   }
 
+  /** Ouvre une session pour un compte déjà vérifié (après un nouveau mot de passe). */
+  async signIn(userId: Types.ObjectId): Promise<AuthResult> {
+    const user = await this.users.findById(userId).exec();
+    if (!user) throw new UnauthorizedException(INVALID_CREDENTIALS);
+    return this.issue(user._id, toPublicUser(user));
+  }
+
   /** Rotation : l'ancien jeton est supprimé, un nouveau couple est émis. */
   async refresh(token: string): Promise<AuthTokens> {
     const stored = await this.consume(token);

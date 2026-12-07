@@ -32,6 +32,11 @@ export interface Env {
   VOICE_API_BASE: string;
   VOICE_TRANSCRIBE_MODEL: string;
   VOICE_CHAT_MODEL: string;
+  /** Emails (mot de passe oublié) : Scaleway Transactional Email. Vide : pas d'envoi (affichés en console en dev). */
+  SCW_TEM_SECRET_KEY: string;
+  SCW_TEM_PROJECT_ID: string;
+  /** Adresse d'expédition, sur un domaine vérifié dans Scaleway (ex. bonjour@telos.app). */
+  MAIL_FROM: string;
 }
 
 const str = (raw: unknown): string => (typeof raw === 'string' ? raw.trim() : '');
@@ -101,5 +106,8 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     VOICE_API_BASE: (str(raw.VOICE_API_BASE) || 'https://api.scaleway.ai/v1').replace(/\/$/, ''),
     VOICE_TRANSCRIBE_MODEL: str(raw.VOICE_TRANSCRIBE_MODEL) || 'whisper-large-v3',
     VOICE_CHAT_MODEL: str(raw.VOICE_CHAT_MODEL) || 'mistral-small-3.2-24b-instruct-2506',
+    SCW_TEM_SECRET_KEY: str(raw.SCW_TEM_SECRET_KEY),
+    SCW_TEM_PROJECT_ID: str(raw.SCW_TEM_PROJECT_ID),
+    MAIL_FROM: str(raw.MAIL_FROM),
   };
 }

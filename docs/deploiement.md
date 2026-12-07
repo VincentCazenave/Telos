@@ -39,7 +39,17 @@ Puis **Actions → Déployer l'API → Run workflow**. L'image est construite, e
 
 Mettre l'URL de l'API dans `apps/mobile/src/environments/environment.ts` (`apiUrl`). Un nom de domaine (ex. `api.telos.app`) peut être ajouté plus tard dans Scaleway sans changer le code serveur.
 
-## 5. Options V2
+## 5. Emails (mot de passe oublié)
+
+Le code de réinitialisation part par **Scaleway Transactional Email** (France). Sans cette configuration, la demande répond normalement mais aucun email n'est envoyé (en développement, l'email s'affiche dans la console de l'API).
+
+1. Il faut un **nom de domaine** (ex. `telos.app`). Dans la console Scaleway, **Transactional Email → Ajouter un domaine**, puis ajouter chez le registraire les enregistrements DNS indiqués (SPF, DKIM, MX, DMARC conseillé). Attendre que le domaine passe en « vérifié ».
+2. **IAM** : créer une clé d'API pour une application `telos-mail` avec le droit `TransactionalEmailEmailApiCreate` (ou `TransactionalEmailFullAccess`) sur le projet.
+3. Sur le conteneur `telos-api` : secret `SCW_TEM_SECRET_KEY` (clé secrète de l'étape 2), variables `SCW_TEM_PROJECT_ID` (identifiant du projet) et `MAIL_FROM` (ex. `bonjour@telos.app`, sur le domaine vérifié).
+
+Fonctionnement : `POST /auth/password/forgot { email }` envoie un code à 6 chiffres valable 15 minutes (réponse 204 même si le compte n'existe pas). `POST /auth/password/reset { email, code, password }` change le mot de passe, ferme toutes les sessions ouvertes et renvoie une nouvelle session. 5 mauvais codes annulent la demande.
+
+## 6. Options V2
 
 - Connexion Google / Apple : [`connexion-sociale.md`](connexion-sociale.md).
 - Saisie vocale (Scaleway Generative APIs) : [`saisie-vocale.md`](saisie-vocale.md).

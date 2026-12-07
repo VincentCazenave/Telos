@@ -77,6 +77,27 @@ describe('AuthService et intercepteur', () => {
     expect(storage.value).toBe('refresh-1');
   });
 
+  it('mot de passe oublié : demande un code puis ouvre la session avec le nouveau mot de passe', async () => {
+    const forgot = auth.forgotPassword(user.email);
+    const ask = backend.expectOne(`${API}/auth/password/forgot`);
+    expect(ask.request.body).toEqual({ email: user.email });
+    ask.flush(null, { status: 204, statusText: 'No Content' });
+    await forgot;
+    expect(auth.isAuthenticated()).toBe(false);
+
+    const reset = auth.resetPassword({
+      email: user.email,
+      code: '012345',
+      password: 'nouveau-mdp',
+    });
+    const req = backend.expectOne(`${API}/auth/password/reset`);
+    expect(req.request.headers.has('Authorization')).toBe(false);
+    req.flush({ accessToken: 'access-2', refreshToken: 'refresh-2', user });
+    await reset;
+    expect(auth.token).toBe('access-2');
+    expect(storage.value).toBe('refresh-2');
+  });
+
   it('ajoute le jeton aux appels de l’API, pas aux autres domaines ni à /auth', async () => {
     await loggedIn();
     void firstValueFrom(http.get(`${API}/goals`));
