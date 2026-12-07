@@ -76,6 +76,8 @@ export const FR = {
     when: 'Quand',
     today: "Aujourd'hui",
     tomorrow: 'Demain',
+    otherDate: 'Autre date',
+    pastPeriod: 'Cette période est passée : choisis aujourd’hui ou plus tard pour la déplacer.',
     save: "Ajouter l'objectif",
     update: 'Enregistrer',
     delete: 'Supprimer',

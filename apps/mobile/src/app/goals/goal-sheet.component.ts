@@ -12,6 +12,7 @@ import {
   AlertController,
   IonButton,
   IonContent,
+  IonDatetime,
   IonInput,
   IonLabel,
   IonNote,
@@ -32,12 +33,22 @@ import {
   PARENT_HORIZON,
   parentPeriodKey,
 } from '@telos/shared';
+import { formatPeriod } from '../core/format';
+import { Today } from '../core/today';
 import { COMPANION_INFO } from '../companions/companions';
 import { SpeechBubbleComponent } from '../companions/speech-bubble.component';
 import { errorMessage } from '../core/api-error';
 import { AuthService } from '../core/auth.service';
 import { GoalsApi } from '../core/goals.api';
 import { FR } from '../i18n/fr';
+import {
+  clampToPresent,
+  currentPeriodKey,
+  type DayChoice,
+  dayChoiceOf,
+  isPastPeriod,
+  upcomingPeriods,
+} from './period-options';
 
 export interface GoalSheetData {
   /** Objectif à modifier ; absent pour une création. */
@@ -59,6 +70,7 @@ export type GoalSheetResult = { role: 'saved'; goal: Goal } | { role: 'deleted';
     FormsModule,
     IonContent,
     IonButton,
+    IonDatetime,
     IonInput,
     IonLabel,
     IonNote,
@@ -79,6 +91,9 @@ export class GoalSheetComponent implements OnInit {
   private readonly modals = inject(ModalController);
   private readonly alerts = inject(AlertController);
   private readonly auth = inject(AuthService);
+  private readonly today = inject(Today);
+  /** Vrai aujourd'hui (et non le jour affiché), pour interdire le passé. */
+  protected readonly realToday = this.today.key('day');
 
   protected readonly t = FR.goals;
   /** Du plus proche au plus lointain, comme dans la maquette. */
@@ -98,7 +113,23 @@ export class GoalSheetComponent implements OnInit {
 
   protected readonly editing = computed(() => !!this.data?.goal);
   protected readonly parentHorizon = computed(() => PARENT_HORIZON[this.horizon()]);
-  protected readonly isToday = computed(() => this.periodKey() === this.data.todayKey);
+  /** Choix rapide du jour ; « Autre date » ouvre le calendrier. */
+  protected readonly pickOtherDay = signal(false);
+  protected readonly dayChoice = computed<DayChoice>(() =>
+    this.pickOtherDay() ? 'other' : dayChoiceOf(this.periodKey(), this.realToday),
+  );
+  /** Mois ou années proposés, à partir de la période en cours. */
+  protected readonly periodOptions = computed(() => {
+    const horizon = this.horizon();
+    if (horizon === 'day') return [];
+    const keys = upcomingPeriods(horizon, this.realToday, this.periodKey());
+    // Un objectif déjà passé garde sa période affichée, sans pouvoir la choisir.
+    const current = this.periodKey();
+    return keys.includes(current) ? keys : [current, ...keys];
+  });
+  protected readonly periodPast = computed(() =>
+    isPastPeriod(this.periodKey(), this.horizon(), this.realToday),
+  );
   protected readonly status = computed(() =>
     this.horizon() === 'day' ? dailyGoalsStatus(this.dayCount() + (this.editing() ? 0 : 1)) : 'ok',
   );
@@ -120,7 +151,11 @@ export class GoalSheetComponent implements OnInit {
   ngOnInit(): void {
     const goal = this.data.goal;
     this.horizon.set(goal?.horizon ?? this.data.horizon);
-    this.periodKey.set(goal?.periodKey ?? this.data.periodKey);
+    // À la création, jamais dans le passé (ex. « Ajouter » depuis le mois dernier).
+    const horizon = goal?.horizon ?? this.data.horizon;
+    this.periodKey.set(
+      goal?.periodKey ?? clampToPresent(this.data.periodKey, horizon, this.realToday),
+    );
     this.title.set(goal?.title ?? '');
     this.description.set(goal?.description ?? '');
     this.parentId.set(goal?.parentId ?? '');
@@ -130,19 +165,41 @@ export class GoalSheetComponent implements OnInit {
     if (!isHorizon(value) || this.editing()) return;
     this.horizon.set(value);
     // Période correspondante : celle qui contient « aujourd'hui ».
-    const today = this.data.todayKey;
-    this.periodKey.set(
-      value === 'day' ? today : value === 'month' ? today.slice(0, 7) : today.slice(0, 4),
-    );
+    this.periodKey.set(currentPeriodKey(value, this.realToday));
+    this.pickOtherDay.set(false);
     this.parentId.set('');
   }
 
-  protected setWhen(value: unknown): void {
-    const key = value === 'tomorrow' ? nextPeriodKey(this.data.todayKey) : this.data.todayKey;
-    if (key !== this.periodKey()) {
-      this.periodKey.set(key);
-      this.parentId.set('');
+  /** Aujourd'hui, demain ou « Autre date » (affiche le calendrier). */
+  protected setDayChoice(value: unknown): void {
+    if (value === 'other') {
+      this.pickOtherDay.set(true);
+      return;
     }
+    this.pickOtherDay.set(false);
+    this.setPeriod(value === 'tomorrow' ? nextPeriodKey(this.realToday) : this.realToday);
+  }
+
+  /** Date choisie dans le calendrier (ion-datetime renvoie 'YYYY-MM-DD' ou un ISO complet). */
+  protected setDate(value: unknown): void {
+    if (typeof value !== 'string') return;
+    this.setPeriod(value.slice(0, 10));
+  }
+
+  protected setPeriod(value: unknown): void {
+    if (typeof value !== 'string' || !value || value === this.periodKey()) return;
+    if (isPastPeriod(value, this.horizon(), this.realToday)) return;
+    // Le parent n'est gardé que s'il reste dans la même période parente.
+    if (parentPeriodKey(value) !== parentPeriodKey(this.periodKey())) this.parentId.set('');
+    this.periodKey.set(value);
+  }
+
+  protected isPast(key: string): boolean {
+    return isPastPeriod(key, this.horizon(), this.realToday);
+  }
+
+  protected periodLabel(key: string): string {
+    return formatPeriod(key, this.horizon());
   }
 
   protected async save(): Promise<void> {
@@ -160,6 +217,9 @@ export class GoalSheetComponent implements OnInit {
             title,
             description: description || null,
             parentId: this.parentId() || null,
+            ...(this.periodKey() !== this.data.goal.periodKey
+              ? { periodKey: this.periodKey() }
+              : {}),
           })
         : await this.api.create({
             title,

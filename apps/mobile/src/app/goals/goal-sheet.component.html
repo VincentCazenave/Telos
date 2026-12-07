@@ -37,6 +37,57 @@
     (ngModelChange)="description.set($event ?? '')"
   />
 
+  <div class="group">
+    <span class="label" id="when-label">{{ t.when }}</span>
+    @if (horizon() === 'day') {
+      <ion-segment
+        aria-labelledby="when-label"
+        [value]="dayChoice()"
+        (ionChange)="setDayChoice($event.detail.value)"
+      >
+        <ion-segment-button value="today"
+          ><ion-label>{{ t.today }}</ion-label></ion-segment-button
+        >
+        <ion-segment-button value="tomorrow"
+          ><ion-label>{{ t.tomorrow }}</ion-label></ion-segment-button
+        >
+        <ion-segment-button value="other"
+          ><ion-label>{{ t.otherDate }}</ion-label></ion-segment-button
+        >
+      </ion-segment>
+      @if (dayChoice() === 'other') {
+        <p class="chosen">{{ periodLabel(periodKey()) }}</p>
+        <ion-datetime
+          class="calendar"
+          presentation="date"
+          locale="fr-FR"
+          [firstDayOfWeek]="1"
+          [min]="realToday"
+          [value]="periodPast() ? null : periodKey()"
+          (ionChange)="setDate($event.detail.value)"
+        />
+      }
+    } @else {
+      <ion-select
+        class="field"
+        aria-labelledby="when-label"
+        interface="action-sheet"
+        [cancelText]="t.cancel"
+        [value]="periodKey()"
+        (ionChange)="setPeriod($event.detail.value)"
+      >
+        @for (key of periodOptions(); track key) {
+          <ion-select-option [value]="key" [disabled]="isPast(key)">{{
+            periodLabel(key)
+          }}</ion-select-option>
+        }
+      </ion-select>
+    }
+    @if (periodPast()) {
+      <ion-note>{{ t.pastPeriod }}</ion-note>
+    }
+  </div>
+
   @if (parentHorizon()) {
     <ion-select
       class="field"
@@ -54,24 +105,6 @@
         >
       }
     </ion-select>
-  }
-
-  @if (!editing() && horizon() === 'day') {
-    <div class="group">
-      <span class="label" id="when-label">{{ t.when }}</span>
-      <ion-segment
-        aria-labelledby="when-label"
-        [value]="isToday() ? 'today' : 'tomorrow'"
-        (ionChange)="setWhen($event.detail.value)"
-      >
-        <ion-segment-button value="today"
-          ><ion-label>{{ t.today }}</ion-label></ion-segment-button
-        >
-        <ion-segment-button value="tomorrow"
-          ><ion-label>{{ t.tomorrow }}</ion-label></ion-segment-button
-        >
-      </ion-segment>
-    </div>
   }
 
   @if (status() === 'warning' && companion(); as c) {

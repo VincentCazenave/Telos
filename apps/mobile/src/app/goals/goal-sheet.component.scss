@@ -48,3 +48,15 @@
   display: flex;
   justify-content: space-between;
 }
+
+.chosen {
+  margin: 4px 0 0;
+  font-weight: 600;
+}
+
+.calendar {
+  --background: var(--telos-surface);
+  border: 1px solid var(--telos-border);
+  border-radius: var(--telos-radius-control);
+  max-width: 100%;
+}
