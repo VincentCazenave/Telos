@@ -8,6 +8,7 @@ import { type Env, validateEnv } from './config/env.js';
 import { DaysModule } from './days/days.module.js';
 import { GoalsModule } from './goals/goals.module.js';
 import { HealthController } from './health/health.controller.js';
+import { PushModule } from './push/push.module.js';
 import { ReviewsModule } from './reviews/reviews.module.js';
 import { UsersModule } from './users/users.module.js';
 import { WrapModule } from './wrap/wrap.module.js';
@@ -30,6 +31,7 @@ import { WrapModule } from './wrap/wrap.module.js';
     DaysModule,
     ReviewsModule,
     WrapModule,
+    PushModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

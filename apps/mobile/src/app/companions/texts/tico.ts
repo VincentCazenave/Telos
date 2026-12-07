@@ -1,3 +1,4 @@
+import { COMPANION_NOTIFICATIONS } from '@telos/shared';
 import type { CompanionTexts } from '../companion-texts';
 
 /** Tico : une petite flamme, énergique, coach. */
@@ -21,9 +22,5 @@ export const TICO: CompanionTexts = {
     'Ça crépite bien ! Belle journée.',
     'Feu d’artifice ! Tu as tout donné aujourd’hui.',
   ],
-  notifications: {
-    day: { title: 'Tico', body: "Plus qu'un objectif et la journée est pliée. On y va ?" },
-    evening: { title: 'Tico', body: 'Debrief du soir : ton humeur en 30 secondes, go !' },
-    month: { title: 'Tico', body: 'Fin du mois ! On fait le bilan, le + et le − ?' },
-  },
+  notifications: COMPANION_NOTIFICATIONS.tico,
 };

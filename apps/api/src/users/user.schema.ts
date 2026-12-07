@@ -3,6 +3,7 @@ import {
   COMPANIONS,
   type CompanionId,
   DEFAULT_REMINDERS,
+  type NotificationKind,
   type ReminderSettings,
   THEME_PREFERENCES,
   type ThemePreference,
@@ -53,6 +54,10 @@ export class User {
 
   @Prop({ default: 'Europe/Paris' })
   timezone: string;
+
+  /** Push : dernière période traitée par type de notification (anti-doublon). */
+  @Prop({ type: Object, default: () => ({}), select: false })
+  lastPush: Partial<Record<NotificationKind, string>>;
 
   createdAt: Date;
   updatedAt: Date;

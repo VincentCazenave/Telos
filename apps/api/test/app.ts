@@ -18,6 +18,7 @@ export async function createTestApp(): Promise<TestContext> {
   process.env.MONGODB_URI = mongo.getUri('telos-test');
   process.env.JWT_ACCESS_SECRET = 'secret-de-test-suffisamment-long-0123456789';
   process.env.AUTH_RATE_LIMIT = '1000';
+  process.env.PUSH_CRON_SECRET = 'secret-cron-de-test';
 
   // Import après la configuration de l'environnement : ConfigModule lit process.env au chargement.
   const { AppModule } = await import('../src/app.module.js');

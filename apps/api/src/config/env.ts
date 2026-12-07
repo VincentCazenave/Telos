@@ -16,7 +16,20 @@ export interface Env {
   GOOGLE_CLIENT_IDS: string[];
   /** Identifiants Apple acceptés (bundle iOS, Services ID web). Vide : Sign in with Apple désactivé. */
   APPLE_CLIENT_IDS: string[];
+  /** Compte de service Firebase (JSON encodé en base64) pour le push Android. Vide : désactivé. */
+  FCM_SERVICE_ACCOUNT: string;
+  /** Clé APNs .p8 encodée en base64, son identifiant et l'identifiant d'équipe Apple. */
+  APNS_KEY: string;
+  APNS_KEY_ID: string;
+  APNS_TEAM_ID: string;
+  APNS_BUNDLE_ID: string;
+  /** true : serveur APNs de production ; false : sandbox (builds Xcode de dev). */
+  APNS_PRODUCTION: boolean;
+  /** Secret attendu par POST /push/tick (déclencheur CRON Scaleway). Vide : route désactivée. */
+  PUSH_CRON_SECRET: string;
 }
+
+const str = (raw: unknown): string => (typeof raw === 'string' ? raw.trim() : '');
 
 const list = (raw: unknown): string[] =>
   typeof raw === 'string'
@@ -72,5 +85,12 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     AUTH_RATE_LIMIT: int(raw.AUTH_RATE_LIMIT, 'AUTH_RATE_LIMIT', 10),
     GOOGLE_CLIENT_IDS: list(raw.GOOGLE_CLIENT_IDS),
     APPLE_CLIENT_IDS: list(raw.APPLE_CLIENT_IDS),
+    FCM_SERVICE_ACCOUNT: str(raw.FCM_SERVICE_ACCOUNT),
+    APNS_KEY: str(raw.APNS_KEY),
+    APNS_KEY_ID: str(raw.APNS_KEY_ID),
+    APNS_TEAM_ID: str(raw.APNS_TEAM_ID),
+    APNS_BUNDLE_ID: str(raw.APNS_BUNDLE_ID) || 'fr.telos.app',
+    APNS_PRODUCTION: str(raw.APNS_PRODUCTION) === 'true',
+    PUSH_CRON_SECRET: str(raw.PUSH_CRON_SECRET),
   };
 }

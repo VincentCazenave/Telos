@@ -1,3 +1,5 @@
+import type { NotificationKind, NotificationText } from '@telos/shared';
+
 /** Répliques d'un compagnon. `{name}` est remplacé par le prénom quand il est connu. */
 export interface CompanionTexts {
   /** Choix du compagnon (onboarding, étape 1). */
@@ -22,10 +24,6 @@ export interface CompanionTexts {
   eveningPrompt: string;
   /** Réaction à l'humeur choisie le soir, de 1 (très dur) à 5 (super). */
   moodReplies: readonly [string, string, string, string, string];
-  /** Notifications locales (lot 8). */
-  notifications: {
-    day: { title: string; body: string };
-    evening: { title: string; body: string };
-    month: { title: string; body: string };
-  };
+  /** Notifications (rappels locaux et push), partagées avec l'API. */
+  notifications: Record<NotificationKind, NotificationText>;
 }

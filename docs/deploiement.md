@@ -39,6 +39,11 @@ Puis **Actions → Déployer l'API → Run workflow**. L'image est construite, e
 
 Mettre l'URL de l'API dans `apps/mobile/src/environments/environment.ts` (`apiUrl`). Un nom de domaine (ex. `api.telos.app`) peut être ajouté plus tard dans Scaleway sans changer le code serveur.
 
+## 5. Options V2
+
+- Connexion Google / Apple : [`connexion-sociale.md`](connexion-sociale.md).
+- Notifications push et déclencheur CRON `/push/tick` : [`notifications-push.md`](notifications-push.md).
+
 ## Coût attendu
 
 Pour la phase de test : Atlas M0 gratuit ; Serverless Containers facturés à l'usage, avec un palier gratuit mensuel qui couvre un usage personnel ; registre à quelques centimes par mois.
