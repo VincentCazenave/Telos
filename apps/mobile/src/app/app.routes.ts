@@ -1,0 +1,36 @@
+import type { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './core/auth.guard';
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'tabs/aujourdhui' },
+  {
+    path: 'connexion',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./auth/login.page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'tabs',
+    canActivate: [authGuard],
+    loadComponent: () => import('./tabs/tabs.page').then((m) => m.TabsPage),
+    children: [
+      {
+        path: 'aujourdhui',
+        loadComponent: () => import('./pages/today/today.page').then((m) => m.TodayPage),
+      },
+      {
+        path: 'mois',
+        loadComponent: () => import('./pages/month/month.page').then((m) => m.MonthPage),
+      },
+      {
+        path: 'annee',
+        loadComponent: () => import('./pages/year/year.page').then((m) => m.YearPage),
+      },
+      {
+        path: 'profil',
+        loadComponent: () => import('./pages/profile/profile.page').then((m) => m.ProfilePage),
+      },
+      { path: '', pathMatch: 'full', redirectTo: 'aujourdhui' },
+    ],
+  },
+  { path: '**', redirectTo: 'tabs/aujourdhui' },
+];

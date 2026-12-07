@@ -17,6 +17,16 @@ npm test            # Jest (shared) et Vitest (API, e2e compris)
 npm run format      # Prettier
 ```
 
+## App mobile (`apps/mobile`)
+
+```bash
+npm run build -w @telos/shared
+npm start -w @telos/mobile               # http://localhost:8100, API attendue sur localhost:3000
+npm test -w @telos/mobile                # tests des services (Jest)
+```
+
+Ionic 9 + Angular 22 (composants standalone, signals) + Capacitor 9. Les projets natifs iOS / Android seront générés au lot 8 (`npx cap add ios|android`, Node 24 requis par le CLI Capacitor 9).
+
 ## API (`apps/api`)
 
 ```bash
