@@ -33,7 +33,10 @@ Image Docker (Scaleway Serverless Containers), depuis la racine :
 docker build -f apps/api/Dockerfile -t telos-api .
 ```
 
-Routes du lot 2 : `POST /auth/register | login | refresh | logout`, `GET | PATCH | DELETE /me`, `GET /health`.
+Routes :
+
+- Lot 2 : `POST /auth/register | login | refresh | logout`, `GET | PATCH | DELETE /me`, `GET /health`.
+- Lot 3 : `GET | POST /goals`, `PATCH | DELETE /goals/:id`, `GET /progress`, `GET /days`, `PUT /days/:date`, `GET | PUT /reviews/:month`.
 
 ## Structure
 
