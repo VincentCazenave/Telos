@@ -57,6 +57,23 @@ ion-select {
   overflow: hidden;
 }
 
+/* Arrivée des cartes d'un écran, l'une après l'autre. */
+.telos-page .telos-card,
+.telos-page .speech {
+  animation: telos-rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@for $i from 3 through 9 {
+  .telos-page > :nth-child(#{$i}) {
+    animation-delay: #{($i - 3) * 60}ms;
+  }
+}
+@keyframes telos-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
 /* Respect du réglage système « réduire les animations ». */
 @media (prefers-reduced-motion: reduce) {
   *,

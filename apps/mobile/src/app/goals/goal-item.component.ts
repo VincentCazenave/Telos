@@ -30,7 +30,9 @@ import { FR } from '../i18n/fr';
       [attr.aria-label]="t.edit + ' : ' + goal().title"
       (click)="opened.emit(goal())"
     >
-      <span class="title" [class.done]="goal().done">{{ goal().title }}</span>
+      <span class="title" [class.done]="goal().done"
+        ><span class="strike">{{ goal().title }}</span></span
+      >
       @if (subtitle()) {
         <span class="sub">{{ subtitle() }}</span>
       }
@@ -68,15 +70,31 @@ import { FR } from '../i18n/fr';
       border-radius: 8px;
       border: 2px solid var(--telos-border);
       background: var(--telos-surface);
+      transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
     }
     .check.done::before {
       border-color: var(--telos-primary);
       background: var(--telos-primary);
+      animation: pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
     }
     .check ion-icon {
       position: relative;
       color: var(--telos-on-primary);
       font-size: 18px;
+      animation: pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) 0.05s both;
+    }
+    @keyframes pop {
+      0% {
+        transform: scale(0.7);
+      }
+      60% {
+        transform: scale(1.15);
+      }
+      100% {
+        transform: scale(1);
+      }
     }
     .body {
       flex: 1;
@@ -91,9 +109,22 @@ import { FR } from '../i18n/fr';
       font-size: 15px;
       font-weight: 600;
     }
+    /* Le trait se dessine de gauche à droite quand on coche. */
+    .title {
+      transition: color 0.3s ease;
+    }
     .title.done {
-      text-decoration: line-through;
       color: var(--telos-text-muted);
+    }
+    /* En ligne, ligne par ligne : le trait suit le texte, même sur deux lignes. */
+    .strike {
+      background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0 1.5px;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+      transition: background-size 0.3s ease;
+    }
+    .done .strike {
+      background-size: 100% 1.5px;
     }
     .sub {
       font-size: 12px;

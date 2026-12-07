@@ -3,8 +3,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   input,
   signal,
+  untracked,
 } from '@angular/core';
 import { type CompanionId, type Mood, MOOD_LABELS } from '@telos/shared';
 import {
@@ -33,6 +35,7 @@ import { companionInfo } from './companions';
     '[class.still]': 'still()',
     '[class.mood-low]': 'mood() <= 2',
     '[class.cheering]': 'cheering()',
+    '[class.morphing]': 'morphing()',
   },
   template: `
     <svg
@@ -136,11 +139,60 @@ import { companionInfo } from './companions';
         <path class="sparkles" [attr.d]="sparklesPath" [attr.fill]="sparklesColor" />
       }
     </svg>
+    @if (cheering() && !still()) {
+      <span class="burst" aria-hidden="true">
+        @for (p of particles; track $index) {
+          <i [style.--a.deg]="p" [style.background]="accent()"></i>
+        }
+      </span>
+    }
   `,
   styles: `
     :host {
       display: inline-block;
       flex: none;
+      position: relative;
+    }
+    /* Changement d'humeur : la nouvelle silhouette arrive avec un rebond. */
+    :host(.morphing) .body {
+      animation: morph 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+    /* Éclats autour du compagnon quand il se réjouit. */
+    .burst {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .burst i {
+      position: absolute;
+      left: 50%;
+      top: 55%;
+      width: 7px;
+      height: 7px;
+      margin: -3.5px;
+      border-radius: 50%;
+      animation: burst 0.6s ease-out forwards;
+    }
+    @keyframes burst {
+      from {
+        transform: rotate(var(--a)) translateY(0) scale(1);
+        opacity: 1;
+      }
+      to {
+        transform: rotate(var(--a)) translateY(-70%) scale(0.3);
+        opacity: 0;
+      }
+    }
+    @keyframes morph {
+      0% {
+        transform: scale(0.82, 1.12);
+      }
+      55% {
+        transform: scale(1.08, 0.94);
+      }
+      100% {
+        transform: scale(1, 1);
+      }
     }
     svg {
       display: block;
@@ -249,8 +301,12 @@ import { companionInfo } from './companions';
       .eyes,
       .glow,
       .sparkles,
-      .tear {
+      .tear,
+      .burst {
         animation: none !important;
+      }
+      .burst {
+        display: none;
       }
     }
   `,
@@ -265,6 +321,10 @@ export class CompanionComponent {
   readonly decorative = input(false, { transform: booleanAttribute });
 
   protected readonly cheering = signal(false);
+  protected readonly morphing = signal(false);
+  /** Directions des éclats, en degrés. */
+  protected readonly particles = [0, 60, 120, 180, 240, 300];
+  protected readonly accent = computed(() => `var(--telos-accent-${this.companion()})`);
   protected readonly body = computed(() => BODIES[this.companion()][this.mood()]);
   protected readonly pose = computed(() => POSES[this.mood()]);
   protected readonly label = computed(
@@ -278,6 +338,24 @@ export class CompanionComponent {
   protected readonly tearColor = TEAR_COLOR;
   protected readonly sparklesPath = SPARKLES_PATH;
   protected readonly sparklesColor = SPARKLES_COLOR;
+
+  constructor() {
+    // Rebond à chaque changement d'humeur, pas au premier affichage.
+    let first = true;
+    effect(() => {
+      this.mood();
+      if (first) {
+        first = false;
+        return;
+      }
+      if (untracked(this.still)) return;
+      this.morphing.set(false);
+      requestAnimationFrame(() => {
+        this.morphing.set(true);
+        setTimeout(() => this.morphing.set(false), 480);
+      });
+    });
+  }
 
   /** Petit saut de joie (objectif coché, étape franchie). */
   cheer(): void {

@@ -25,7 +25,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       height: 100%;
       border-radius: inherit;
       background: var(--telos-primary);
-      transition: width 0.3s ease;
+      transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
   `,
 })
