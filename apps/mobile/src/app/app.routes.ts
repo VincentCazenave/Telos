@@ -14,6 +14,11 @@ export const routes: Routes = [
     loadComponent: () => import('./auth/login.page').then((m) => m.LoginPage),
   },
   {
+    path: 'wrap/:year',
+    canActivate: [authGuard],
+    loadComponent: () => import('./wrap/wrap.page').then((m) => m.WrapPage),
+  },
+  {
     path: 'tabs',
     canActivate: [authGuard],
     loadComponent: () => import('./tabs/tabs.page').then((m) => m.TabsPage),

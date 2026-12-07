@@ -142,6 +142,7 @@ GET    /goals/daily?from=2026-01-01&to=2026-12-31 # [{ date, total, done }] obje
 GET    /days?from=2026-01-01&to=2026-12-31
 PUT    /days/:date
 GET    /reviews/:month    PUT /reviews/:month
+GET    /wrap/:year                         # { year, goals, days, reviews } de l'année, pour le wrap (calculé dans l'app)
 ```
 
 Comportements précis :
