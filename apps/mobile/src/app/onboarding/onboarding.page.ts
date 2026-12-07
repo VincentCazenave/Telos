@@ -92,7 +92,7 @@ export class OnboardingPage {
     this.flow.next();
   }
 
-  protected async createAccount(credentials: Credentials): Promise<void> {
+  protected async createAccount(credentials: Credentials & { name?: string }): Promise<void> {
     this.busy.set(true);
     this.error.set(null);
     try {

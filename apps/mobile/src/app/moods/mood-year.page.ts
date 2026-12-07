@@ -15,6 +15,7 @@ import {
   isValidPeriodKey,
   MOOD_LABELS,
   MOODS,
+  periodKeyFor,
   progressOf,
   shiftPeriodKey,
 } from '@telos/shared';
@@ -69,6 +70,18 @@ export class MoodYearPage {
   protected readonly error = signal<string | null>(null);
 
   protected readonly companion = computed(() => this.auth.user()?.companion ?? 'grain');
+  protected readonly todayKey = this.today.key('day');
+  /** Jour d'inscription : les cases d'avant ne sont pas « oubliées ». */
+  protected readonly signupKey = computed(() => {
+    const user = this.auth.user();
+    if (!user?.createdAt) return '';
+    return periodKeyFor('day', new Date(user.createdAt), user.timezone);
+  });
+
+  /** Jour à venir, ou d'avant l'inscription : rien à noter. */
+  protected isOutside(day: string): boolean {
+    return day > this.todayKey || day < this.signupKey();
+  }
   protected readonly months = computed(() =>
     Array.from({ length: 12 }, (_, i) => {
       const key = `${this.year()}-${String(i + 1).padStart(2, '0')}`;

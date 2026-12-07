@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { COMPANIONS, LIMITS, MOODS } from '@telos/shared';
-import { POSES } from './companion-art';
+import { BODIES, POSES } from './companion-art';
 import { CompanionComponent } from './companion.component';
 import { COMPANION_INFO } from './companions';
 
@@ -25,6 +25,19 @@ describe('compagnons', () => {
         expect(n.title).toBe(COMPANION_INFO[id].name);
         expect(n.body.length).toBeLessThanOrEqual(LIMITS.dayNoteMax);
       }
+    }
+  });
+
+  it('chaque compagnon a 5 silhouettes différentes', () => {
+    for (const id of COMPANIONS) {
+      const drawings = MOODS.map((m) => JSON.stringify(BODIES[id][m]));
+      expect(new Set(drawings).size).toBe(5);
+    }
+  });
+
+  it('chaque compagnon a une réaction par humeur', () => {
+    for (const id of COMPANIONS) {
+      expect(COMPANION_INFO[id].texts.moodReplies).toHaveLength(5);
     }
   });
 

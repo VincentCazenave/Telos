@@ -29,7 +29,7 @@ Les cinq couleurs diffèrent aussi en clarté, et ne sont jamais seules : chaque
 | ------ | -------- | --------- | --------- |
 | 1      | Très dur | `#6B5B4E` | `#5468C9` |
 | 2      | Bof      | `#A8957F` | `#8FA4EE` |
-| 3      | Neutre   | `#E6DCC5` | `#A9A3BF` |
+| 3      | Neutre   | `#D8BF86` | `#A9A3BF` |
 | 4      | Bien     | `#9CCB8A` | `#F6D58A` |
 | 5      | Super    | `#367F56` | `#F59A62` |
 
@@ -67,6 +67,17 @@ La silhouette change, pas seulement le visage :
 | 3 · Neutre   | normal                         | yeux ouverts, bouche droite      |            |
 | 4 · Bien     | légèrement étiré               | sourire                          |            |
 | 5 · Super    | étiré (≈ 93 % × 110 %), penché | grand sourire                    | étincelles |
+
+Chaque compagnon a en plus son propre dessin pour chaque humeur (`BODIES` dans `companion-art.ts`) :
+
+| Compagnon | Très dur → Super                                                                 |
+| --------- | -------------------------------------------------------------------------------- |
+| Grain     | feuilles fanées et tombantes → petites pousses → grandes feuilles et une fleur   |
+| Tico      | braise qui fume → petite flamme → grand feu avec des flammèches                  |
+| Nuée      | nuage gris qui pleut → nuage clair → gros nuage blanc avec un soleil             |
+| Lumi      | ailes repliées, antennes basses, lumière éteinte → ailes levées et halo lumineux |
+
+Le soir, le compagnon réagit à l'humeur choisie (`moodReplies` dans `companions/texts/<id>.ts`).
 
 Animations en CSS dans `<telos-companion>` (`apps/mobile/src/app/companions/`) : respiration au repos (plus lente les jours durs), clignement des yeux, lueur de Tico et Lumi, larme qui coule, étincelles, et sautillement via `cheer()` quand on coche. Toutes s'arrêtent si le téléphone demande de réduire les animations. Rive est envisageable en V2.
 

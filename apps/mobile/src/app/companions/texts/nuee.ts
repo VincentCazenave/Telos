@@ -16,6 +16,13 @@ export const NUEE: CompanionTexts = {
     'Ça fait beaucoup de nuages dans le ciel… Trop d’objectifs peut être contre-productif.',
   allDone: 'Tout est fait. Tu peux souffler, c’était une belle journée.',
   eveningPrompt: 'Comment tu te sens ce soir ?',
+  moodReplies: [
+    'Il a plu fort aujourd’hui. Je reste près de toi.',
+    'Un ciel un peu gris. Ça passera, comme les nuages.',
+    'Un ciel calme. Parfois, c’est très bien comme ça.',
+    'Quelques éclaircies, c’est doux à entendre.',
+    'Grand ciel bleu ! Savoure cette journée.',
+  ],
   notifications: {
     day: { title: 'Nuée', body: 'Une petite pause ? Regarde où en sont tes objectifs du jour.' },
     evening: { title: 'Nuée', body: 'La journée se termine. Comment tu te sens ce soir ?' },

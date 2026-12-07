@@ -65,6 +65,16 @@ ion-back-button {
   aspect-ratio: 1;
   border-radius: 2px;
   background: var(--telos-track);
+
+  /* Jours à venir ou d'avant l'inscription : en pointillé, pas « oubliés ». */
+  &.outside {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--telos-track);
+  }
+
+  &.today {
+    box-shadow: 0 0 0 1.5px var(--telos-text);
+  }
 }
 
 .calendar {
@@ -101,6 +111,20 @@ ion-back-button {
 
   &.selected {
     border-color: var(--telos-text);
+  }
+
+  &.outside {
+    background: transparent;
+    border: 1px dashed var(--telos-border);
+    color: var(--telos-text-muted);
+  }
+
+  &.today {
+    border-color: var(--telos-primary);
+  }
+
+  &:disabled {
+    cursor: default;
   }
 }
 

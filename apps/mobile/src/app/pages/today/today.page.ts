@@ -79,6 +79,9 @@ export class TodayPage {
   protected readonly line = computed(() => {
     const c = this.companion();
     if (!c) return '';
+    // Une fois la soirée notée, le compagnon réagit à l'humeur.
+    const entry = this.entry();
+    if (entry) return c.texts.moodReplies[entry.mood - 1] ?? c.texts.greeting;
     const p = this.progress();
     if (p.total === 0) return c.texts.firstDay;
     if (p.done === p.total) return c.texts.allDone;
@@ -86,21 +89,25 @@ export class TodayPage {
     return c.texts.greeting;
   });
   protected readonly companionMood = computed(() => {
+    const entry = this.entry();
+    if (entry) return entry.mood;
     const p = this.progress();
-    return p.total > 0 && p.done === p.total ? 5 : (this.entry()?.mood ?? 4);
+    return p.total > 0 && p.done === p.total ? 5 : 4;
   });
 
   constructor() {
     void this.load();
   }
 
-  /** Revient sur l'onglet : la date a pu changer (minuit). */
+  /**
+   * Retour sur l'onglet : la date a pu changer (minuit) et les objectifs ont pu
+   * bouger dans les onglets Mois ou Année. Le premier affichage est déjà chargé.
+   */
   ionViewWillEnter(): void {
     const key = this.today.key('day');
-    if (key !== this.dayKey()) {
-      this.dayKey.set(key);
-      void this.load();
-    }
+    const dayChanged = key !== this.dayKey();
+    if (dayChanged) this.dayKey.set(key);
+    if (dayChanged || this.loaded()) void this.load();
   }
 
   protected async refresh(event: CustomEvent): Promise<void> {

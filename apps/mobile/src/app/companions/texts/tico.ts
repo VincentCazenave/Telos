@@ -14,6 +14,13 @@ export const TICO: CompanionTexts = {
     'Wow, ça fait beaucoup ! Trop d’objectifs peut être contre-productif. On garde les plus importants ?',
   allDone: 'Journée pliée ! Tu as tout coché, respect.',
   eveningPrompt: 'Alors, cette journée ? Raconte-moi.',
+  moodReplies: [
+    'Journée rude… On rallume doucement demain, d’accord ?',
+    'Petite flamme ce soir. Ça repartira, promis.',
+    'Journée correcte. On attise un peu demain ?',
+    'Ça crépite bien ! Belle journée.',
+    'Feu d’artifice ! Tu as tout donné aujourd’hui.',
+  ],
   notifications: {
     day: { title: 'Tico', body: "Plus qu'un objectif et la journée est pliée. On y va ?" },
     evening: { title: 'Tico', body: 'Debrief du soir : ton humeur en 30 secondes, go !' },

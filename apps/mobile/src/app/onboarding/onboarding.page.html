@@ -69,7 +69,7 @@
         <ion-button expand="block" (click)="flow.next()">{{ t.next }}</ion-button>
       }
       @case (3) {
-        <h1 class="telos-screen-title">{{ t.goalTitle(flow.currentYear()) }}</h1>
+        <h1 class="telos-screen-title">{{ t.goalTitle }}</h1>
         <telos-speech-bubble [companion]="flow.companion()" [text]="current().texts.firstGoal" />
         <ion-input
           class="field"

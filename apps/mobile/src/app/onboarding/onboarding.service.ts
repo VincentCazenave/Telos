@@ -48,7 +48,7 @@ export class OnboardingService {
    * Crée le compte avec les choix de l'onboarding, puis le premier objectif.
    * Si l'objectif échoue (réseau), le compte reste créé : on ne bloque pas l'utilisateur.
    */
-  async finish(credentials: Credentials): Promise<{ goalCreated: boolean }> {
+  async finish(credentials: Credentials & { name?: string }): Promise<{ goalCreated: boolean }> {
     await this.auth.register({
       ...credentials,
       companion: this.companion(),

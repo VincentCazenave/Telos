@@ -58,6 +58,8 @@ export interface GoalSheetData {
   periodKey: string;
   /** Aujourd'hui (clé de jour), pour le choix « Aujourd'hui / Demain ». */
   todayKey: string;
+  /** Parent proposé à la création (bouton « + étape » d'un objectif). */
+  parentId?: string;
 }
 
 export type GoalSheetResult = { role: 'saved'; goal: Goal } | { role: 'deleted'; id: string };
@@ -107,6 +109,8 @@ export class GoalSheetComponent implements OnInit {
   protected readonly description = signal('');
   protected readonly parentId = signal<string>('');
   protected readonly parents = signal<Goal[]>([]);
+  /** Vrai dès que l'utilisateur a choisi lui-même (même « Aucun ») : on ne présélectionne plus. */
+  private parentTouched = false;
   protected readonly dayCount = signal(0);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
@@ -158,7 +162,7 @@ export class GoalSheetComponent implements OnInit {
     );
     this.title.set(goal?.title ?? '');
     this.description.set(goal?.description ?? '');
-    this.parentId.set(goal?.parentId ?? '');
+    this.parentId.set(goal?.parentId ?? this.data.parentId ?? '');
   }
 
   protected setHorizon(value: unknown): void {
@@ -192,6 +196,11 @@ export class GoalSheetComponent implements OnInit {
     // Le parent n'est gardé que s'il reste dans la même période parente.
     if (parentPeriodKey(value) !== parentPeriodKey(this.periodKey())) this.parentId.set('');
     this.periodKey.set(value);
+  }
+
+  protected chooseParent(value: unknown): void {
+    this.parentTouched = true;
+    this.parentId.set(typeof value === 'string' ? value : '');
   }
 
   protected isPast(key: string): boolean {
@@ -295,6 +304,10 @@ export class GoalSheetComponent implements OnInit {
       ]);
       this.parents.set(parents);
       this.dayCount.set(sameDay.length);
+      // Un seul parent possible : on le propose d'office à la création.
+      if (!this.editing() && !this.parentTouched && !this.parentId() && parents.length === 1) {
+        this.parentId.set(parents[0]!.id);
+      }
     } catch {
       this.parents.set([]);
     }

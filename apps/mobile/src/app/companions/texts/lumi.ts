@@ -14,6 +14,13 @@ export const LUMI: CompanionTexts = {
     'Ça clignote de partout ! Trop d’objectifs peut être contre-productif. On en garde moins ?',
   allDone: 'Tout brille ! Tous tes objectifs du jour sont faits.',
   eveningPrompt: 'Je brille plus fort quand tu me racontes ta journée.',
+  moodReplies: [
+    'Journée sombre… Je garde une petite lumière allumée pour toi.',
+    'Je brille un peu moins ce soir, mais je suis là.',
+    'Une lueur tranquille. Demain, on éclaire un peu plus.',
+    'Tu me fais briller ! Belle journée.',
+    'Je scintille de partout ! Quelle journée !',
+  ],
   notifications: {
     day: {
       title: 'Lumi',

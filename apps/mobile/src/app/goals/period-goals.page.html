@@ -47,6 +47,17 @@
           <span class="telos-caption">{{ t.childrenDone(p.done, p.total) }}</span>
         </div>
       }
+      <div class="goal-actions">
+        @if (allStepsDone(g)) {
+          <span class="all-done">{{ t.allStepsDone }}</span>
+          <ion-button fill="clear" size="small" (click)="toggle(g)">{{ t.checkParent }}</ion-button>
+        } @else {
+          <span></span>
+          <ion-button fill="clear" size="small" (click)="addStep(g)">{{
+            t.addStep[horizon()]
+          }}</ion-button>
+        }
+      </div>
     </section>
   } @empty {
     @if (loaded()) {
