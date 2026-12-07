@@ -32,7 +32,8 @@ Déploiement de l'API (Scaleway + MongoDB Atlas) : [`docs/deploiement.md`](docs/
 ## API (`apps/api`)
 
 ```bash
-cp apps/api/.env.example apps/api/.env   # puis renseigner MONGODB_URI et JWT_ACCESS_SECRET
+cp apps/api/.env.example apps/api/.env   # Windows : copy apps\api\.env.example apps\api\.env
+# puis renseigner MONGODB_URI et JWT_ACCESS_SECRET (base locale : docker run -d -p 27017:27017 mongo:8)
 npm run build -w @telos/shared
 npm run start:dev -w @telos/api          # http://localhost:3000/health
 npm run test:unit -w @telos/api          # tests unitaires
