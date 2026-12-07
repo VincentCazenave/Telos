@@ -28,7 +28,13 @@
   --telos-mood-2: #a8957f;
   --telos-mood-3: #e6dcc5;
   --telos-mood-4: #9ccb8a;
-  --telos-mood-5: #3e8e5c;
+  --telos-mood-5: #367f56;
+  /* Texte sur chaque couleur d'humeur (contraste ≥ 4,5:1). */
+  --telos-on-mood-1: #ffffff;
+  --telos-on-mood-2: #1f2a22;
+  --telos-on-mood-3: #1f2a22;
+  --telos-on-mood-4: #1f2a22;
+  --telos-on-mood-5: #ffffff;
 
   --telos-accent-grain: #2f6b4f;
   --telos-accent-tico: #b03e14;
@@ -90,6 +96,11 @@
   --telos-mood-3: #a9a3bf;
   --telos-mood-4: #f6d58a;
   --telos-mood-5: #f59a62;
+  --telos-on-mood-1: #ffffff;
+  --telos-on-mood-2: #14122b;
+  --telos-on-mood-3: #14122b;
+  --telos-on-mood-4: #14122b;
+  --telos-on-mood-5: #14122b;
 
   /* Accents éclaircis pour le fond nuit. */
   --telos-accent-grain: #7fc49f;

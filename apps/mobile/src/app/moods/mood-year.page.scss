@@ -1,0 +1,163 @@
+ion-content {
+  --padding-top: 0;
+}
+
+ion-toolbar {
+  --background: var(--telos-bg);
+}
+
+ion-back-button {
+  --color: var(--telos-primary);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: var(--telos-gap);
+}
+
+.telos-caption {
+  margin: 4px 0 0;
+}
+
+.grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+}
+
+.month-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--telos-text);
+  font: inherit;
+  cursor: pointer;
+
+  &.open {
+    background: var(--telos-soft);
+  }
+}
+
+.initial {
+  width: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--telos-text-muted);
+}
+
+.cells {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(31, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.cell {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: var(--telos-track);
+}
+
+.calendar {
+  padding: 8px 4px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weekdays,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+
+.weekdays span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--telos-text-muted);
+}
+
+.day {
+  min-height: 44px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background: var(--telos-track);
+  color: var(--telos-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+
+  &.selected {
+    border-color: var(--telos-text);
+  }
+}
+
+.detail {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--telos-bg);
+}
+
+.detail-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+}
+
+.note {
+  font-size: 13px;
+}
+
+.legend {
+  margin-top: var(--telos-gap);
+  margin-bottom: 24px;
+
+  .card-title {
+    font-size: 15px;
+    margin: 0 0 8px;
+    font-family: var(--telos-font-body);
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .swatch {
+    width: 22px;
+    height: 10px;
+    border-radius: 3px;
+  }
+
+  .label {
+    flex: 1;
+    font-weight: 600;
+  }
+}

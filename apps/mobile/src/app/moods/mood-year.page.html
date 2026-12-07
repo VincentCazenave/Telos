@@ -1,0 +1,117 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/annee" text="Année" />
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <header class="head">
+    <div>
+      <h1 class="telos-screen-title">{{ t.title(year()) }}</h1>
+      <p class="telos-caption">{{ t.noted(entries().size, totalDays()) }}</p>
+    </div>
+    <telos-period-nav
+      previousLabel="Année précédente"
+      nextLabel="Année suivante"
+      (previous)="shift(-1)"
+      (next)="shift(1)"
+    />
+  </header>
+
+  @if (error()) {
+    <ion-note color="danger" role="alert">{{ error() }}</ion-note>
+  }
+
+  <section class="telos-card grid" aria-label="Grille de l'année">
+    @for (m of months(); track m.key) {
+      <button
+        type="button"
+        class="month-row"
+        [class.open]="selectedMonth() === m.key"
+        [attr.aria-expanded]="selectedMonth() === m.key"
+        [attr.aria-label]="t.monthRow(m.name, m.noted)"
+        (click)="openMonth(m.key)"
+      >
+        <span class="initial" aria-hidden="true">{{ m.initial }}</span>
+        <span class="cells" aria-hidden="true">
+          @for (d of m.days; track d) {
+            <span
+              class="cell"
+              [style.background]="moodOf(d) ? 'var(--telos-mood-' + moodOf(d) + ')' : null"
+            ></span>
+          }
+        </span>
+      </button>
+
+      @if (selectedMonth() === m.key) {
+        <div class="calendar">
+          <div class="weekdays" aria-hidden="true">
+            @for (w of t.weekdays; track $index) {
+              <span>{{ w }}</span>
+            }
+          </div>
+          <div class="days">
+            @for (c of cells(); track $index) {
+              @if (c) {
+                <button
+                  type="button"
+                  class="day"
+                  [class.selected]="selectedDay() === c"
+                  [style.background]="moodOf(c) ? 'var(--telos-mood-' + moodOf(c) + ')' : null"
+                  [style.color]="moodOf(c) ? 'var(--telos-on-mood-' + moodOf(c) + ')' : null"
+                  [attr.aria-label]="dayLabel(c)"
+                  [attr.aria-pressed]="selectedDay() === c"
+                  (click)="openDay(c)"
+                >
+                  {{ dayNumber(c) }}
+                </button>
+              } @else {
+                <span></span>
+              }
+            }
+          </div>
+
+          @if (selectedDay(); as d) {
+            <div class="detail" aria-live="polite">
+              @if (dayEntry(); as e) {
+                <telos-companion [companion]="companion()" [mood]="e.mood" [size]="52" decorative />
+                <div class="detail-text">
+                  <strong>{{ formatDay(d) }} · {{ labels[e.mood] }}</strong>
+                  @if (dayProgress().total > 0) {
+                    <span class="telos-caption">{{
+                      t.goalsOfDay(dayProgress().done, dayProgress().total)
+                    }}</span>
+                  }
+                  @if (e.note) {
+                    <span class="note">« {{ e.note }} »</span>
+                  }
+                </div>
+              } @else {
+                <div class="detail-text">
+                  <strong>{{ formatDay(d) }}</strong>
+                  <span class="telos-caption">{{ t.noEntry }}</span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    }
+  </section>
+
+  <section class="telos-card legend">
+    <h2 class="card-title">{{ t.distribution }}</h2>
+    <ul>
+      @for (m of moods; track m) {
+        <li>
+          <telos-companion [companion]="companion()" [mood]="m" [size]="32" still decorative />
+          <span class="swatch" [style.background]="'var(--telos-mood-' + m + ')'"></span>
+          <span class="label">{{ labels[m] }}</span>
+          <span class="telos-caption">{{ t.count(distribution()[m]) }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+</ion-content>

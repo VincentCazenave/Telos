@@ -73,6 +73,8 @@ export class PeriodGoalsPage {
 
   protected readonly t = FR.goals;
   protected readonly key = signal('');
+  /** Période affichée, lue par l'écran parent (bilan, humeurs). */
+  readonly periodKey = this.key.asReadonly();
   protected readonly goals = signal<Goal[]>([]);
   protected readonly children = signal<Map<string, Progress>>(new Map());
   protected readonly error = signal<string | null>(null);
