@@ -1,0 +1,88 @@
+<ion-content [attr.data-tone]="slide()?.tone ?? 'primary'" [scrollY]="false">
+  <div class="frame">
+    <div class="top">
+      <ol class="segments" [attr.aria-label]="t.progress(index() + 1, slides().length)">
+        @for (s of slides(); track s.id) {
+          <li class="segment" [class.seen]="$index <= index()"></li>
+        }
+      </ol>
+      <ion-button fill="clear" class="close" [attr.aria-label]="t.close" (click)="close()">
+        <ion-icon slot="icon-only" name="close-outline" />
+      </ion-button>
+    </div>
+
+    @if (loading()) {
+      <div class="center">
+        <ion-spinner />
+        <p>{{ t.loading }}</p>
+      </div>
+    } @else if (error()) {
+      <ion-note role="alert">{{ error() }}</ion-note>
+    }
+
+    @for (s of slide() ? [slide()!] : []; track s.id) {
+      <section class="slide" aria-live="polite">
+        <button
+          type="button"
+          class="tap prev"
+          [attr.aria-label]="t.previous"
+          (click)="previous()"
+          [disabled]="index() === 0"
+        ></button>
+        <button
+          type="button"
+          class="tap next"
+          [attr.aria-label]="t.next"
+          (click)="next()"
+          [disabled]="last()"
+        ></button>
+
+        <div class="body">
+          @if (s.companionMood) {
+            <telos-companion
+              class="avatar"
+              [companion]="companion()"
+              [mood]="s.companionMood"
+              [size]="140"
+              decorative
+            />
+          }
+          <p class="eyebrow">{{ s.eyebrow }}</p>
+          @if (s.quote) {
+            <blockquote class="quote">« {{ s.quote }} »</blockquote>
+          }
+          @if (s.title) {
+            <h1 class="title">{{ s.title }}</h1>
+          }
+          @for (line of s.lines; track $index) {
+            <p class="line">{{ line }}</p>
+          }
+          @if (s.bars) {
+            <ul class="bars">
+              @for (b of s.bars; track b.mood) {
+                <li [attr.aria-label]="b.label + ' : ' + b.value">
+                  <span class="bar-label" aria-hidden="true">{{ b.label }}</span>
+                  <span class="bar" aria-hidden="true"
+                    ><span class="fill" [style.width.%]="b.percent"></span
+                  ></span>
+                  <span class="bar-value" aria-hidden="true">{{ b.value }}</span>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+
+        @if (last()) {
+          <div class="actions">
+            @if (canShare) {
+              <ion-button expand="block" class="share" (click)="share()">{{ t.share }}</ion-button>
+            }
+            <ion-button expand="block" fill="outline" class="done" (click)="close()">{{
+              t.close
+            }}</ion-button>
+          </div>
+        }
+      </section>
+    }
+  </div>
+</ion-content>

@@ -95,3 +95,13 @@ export interface AuthTokens {
   accessToken: string;
   refreshToken: string;
 }
+
+/** GET /wrap/:year : données brutes d'une année pour le wrap annuel. */
+export interface YearData {
+  /** 'YYYY'. */
+  year: PeriodKey;
+  /** Objectifs des trois horizons de l'année. */
+  goals: Goal[];
+  days: DayEntry[];
+  reviews: MonthReview[];
+}

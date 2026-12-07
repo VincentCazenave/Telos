@@ -302,6 +302,27 @@ describe('bilans du mois', () => {
   });
 });
 
+describe('wrap annuel', () => {
+  it('renvoie objectifs, humeurs et bilans de l’année, et seulement ceux-là', async () => {
+    await createGoal(alice, { title: 'An', horizon: 'year', periodKey: '2031' });
+    await createGoal(alice, { title: 'Mois', horizon: 'month', periodKey: '2031-05' });
+    await createGoal(alice, { title: 'Jour', horizon: 'day', periodKey: '2031-12-31' });
+    await createGoal(alice, { title: 'Après', horizon: 'day', periodKey: '2032-01-01' });
+    await createGoal(bob, { title: 'Bob', horizon: 'year', periodKey: '2031' });
+    await as(alice).put('/days/2031-06-01', { mood: 4 }).expect(200);
+    await as(alice)
+      .put('/reviews/2031-06', { plus: ['Bien'], minus: [] })
+      .expect(200);
+    const res = await as(alice).get('/wrap/2031').expect(200);
+    expect(res.body.year).toBe('2031');
+    expect(res.body.goals.map((g: { title: string }) => g.title)).toEqual(['An', 'Mois', 'Jour']);
+    expect(res.body.days).toHaveLength(1);
+    expect(res.body.reviews).toHaveLength(1);
+    await as(alice).get('/wrap/31').expect(400);
+    await ctx.http().get('/wrap/2031').expect(401);
+  });
+});
+
 describe('suppression du compte', () => {
   it('efface objectifs, humeurs et bilans', async () => {
     const carol = await signUp(ctx);

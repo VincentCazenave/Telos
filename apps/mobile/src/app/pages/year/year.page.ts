@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { wrapAvailable } from '@telos/shared';
+import { Today } from '../../core/today';
 import { PeriodGoalsPage } from '../../goals/period-goals.page';
 import { FR } from '../../i18n/fr';
 
@@ -9,6 +11,15 @@ import { FR } from '../../i18n/fr';
   imports: [PeriodGoalsPage, RouterLink],
   template: `
     <telos-period-goals #view horizon="year">
+      @if (wrapOpen(view.periodKey())) {
+        <a class="telos-card wrap" [routerLink]="['/wrap', view.periodKey()]">
+          <span>
+            <span class="title">{{ w.card(view.periodKey()) }}</span>
+            <span class="hint">{{ w.cardHint }}</span>
+          </span>
+          <span class="link">{{ t.open }}</span>
+        </a>
+      }
       <a
         class="telos-card moods"
         routerLink="/tabs/annee/humeurs"
@@ -24,6 +35,26 @@ import { FR } from '../../i18n/fr';
     </telos-period-goals>
   `,
   styles: `
+    .wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 64px;
+      margin-top: var(--telos-gap);
+      background: var(--telos-primary);
+      border-color: var(--telos-primary);
+      color: var(--telos-on-primary);
+      text-decoration: none;
+    }
+    .wrap .link {
+      color: var(--telos-on-primary);
+    }
+    .wrap .hint {
+      display: block;
+      font-size: 14px;
+      margin-top: 2px;
+    }
     .moods {
       display: flex;
       justify-content: space-between;
@@ -45,6 +76,13 @@ import { FR } from '../../i18n/fr';
 export class YearPage {
   protected readonly t = FR.moods;
   protected readonly c = FR.correlations;
+  protected readonly w = FR.wrap;
+  private readonly today = inject(Today);
+
+  /** Le wrap d'une année s'ouvre le 1er décembre. */
+  protected wrapOpen(year: string): boolean {
+    return wrapAvailable(year, this.today.key('day'));
+  }
   private readonly view = viewChild.required(PeriodGoalsPage);
 
   ionViewWillEnter(): void {
