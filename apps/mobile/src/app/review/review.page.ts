@@ -13,7 +13,7 @@ import {
   IonToolbar,
   ToastController,
 } from '@ionic/angular';
-import { dayKeysIn, isValidPeriodKey, LIMITS, MOOD_LABELS } from '@telos/shared';
+import { daysBetween, dayKeysIn, isValidPeriodKey, LIMITS, MOOD_LABELS } from '@telos/shared';
 import { addIcons } from 'ionicons';
 import { closeOutline } from 'ionicons/icons';
 import { SpeechBubbleComponent } from '../companions/speech-bubble.component';
@@ -135,7 +135,9 @@ export class ReviewPage {
         this.plus.set(review.plus);
         this.minus.set(review.minus);
       } else {
-        const draft = prefillReview(monthGoals);
+        const lastDay = days[days.length - 1] ?? this.month;
+        const monthEnding = daysBetween(this.today.key('day'), lastDay) <= 2;
+        const draft = prefillReview({ goals: monthGoals, entries, monthEnding });
         this.plus.set(draft.plus);
         this.minus.set(draft.minus);
         this.prefilled.set(true);

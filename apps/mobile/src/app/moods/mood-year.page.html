@@ -39,6 +39,8 @@
           @for (d of m.days; track d) {
             <span
               class="cell"
+              [class.outside]="isOutside(d)"
+              [class.today]="d === todayKey"
               [style.background]="moodOf(d) ? 'var(--telos-mood-' + moodOf(d) + ')' : null"
             ></span>
           }
@@ -59,6 +61,9 @@
                   type="button"
                   class="day"
                   [class.selected]="selectedDay() === c"
+                  [class.outside]="isOutside(c)"
+                  [class.today]="c === todayKey"
+                  [disabled]="c > todayKey"
                   [style.background]="moodOf(c) ? 'var(--telos-mood-' + moodOf(c) + ')' : null"
                   [style.color]="moodOf(c) ? 'var(--telos-on-mood-' + moodOf(c) + ')' : null"
                   [attr.aria-label]="dayLabel(c)"

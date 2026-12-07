@@ -96,7 +96,7 @@
       [label]="t.parent"
       [cancelText]="t.cancel"
       [value]="parentId()"
-      (ionChange)="parentId.set($event.detail.value ?? '')"
+      (ionChange)="chooseParent($event.detail.value)"
     >
       <ion-select-option value="">{{ t.noParent }}</ion-select-option>
       @for (p of parents(); track p.id) {

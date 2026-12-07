@@ -6,6 +6,7 @@ export const LIMITS = {
   reviewItemMax: 280,
   reviewItemsMax: 20,
   passwordMin: 8,
+  nameMax: 60,
   /** Plafond technique d'objectifs par jour. */
   dailyGoalsMax: 20,
   /** Au-delà, le compagnon prévient que trop d'objectifs peut être contre-productif. */

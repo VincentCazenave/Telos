@@ -20,6 +20,8 @@ export interface CompanionTexts {
   allDone: string;
   /** Saisie du soir. */
   eveningPrompt: string;
+  /** Réaction à l'humeur choisie le soir, de 1 (très dur) à 5 (super). */
+  moodReplies: readonly [string, string, string, string, string];
   /** Notifications locales (lot 8). */
   notifications: {
     day: { title: string; body: string };

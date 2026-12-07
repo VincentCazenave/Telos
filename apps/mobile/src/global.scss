@@ -45,8 +45,16 @@ ion-button {
 }
 
 ion-content {
-  --padding-start: var(--telos-screen-margin);
-  --padding-end: var(--telos-screen-margin);
+  /* Sur un écran large (tablette, navigateur), le contenu garde une largeur de téléphone. */
+  --padding-start: max(var(--telos-screen-margin), calc((100% - var(--telos-content-max)) / 2));
+  --padding-end: max(var(--telos-screen-margin), calc((100% - var(--telos-content-max)) / 2));
+}
+
+/* Les champs ont des coins arrondis : leur fond ne doit pas déborder. */
+ion-input,
+ion-textarea,
+ion-select {
+  overflow: hidden;
 }
 
 /* Respect du réglage système « réduire les animations ». */

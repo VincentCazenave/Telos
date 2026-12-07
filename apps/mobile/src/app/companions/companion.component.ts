@@ -62,6 +62,7 @@ import { companionInfo } from './companions';
                   [attr.fill]="s.fill ?? 'none'"
                   [attr.stroke]="s.stroke ?? null"
                   [attr.stroke-width]="s.strokeWidth ?? null"
+                  [attr.opacity]="s.opacity ?? null"
                   stroke-linecap="round"
                   [class.glow]="s.glow"
                 />
@@ -87,6 +88,7 @@ import { companionInfo } from './companions';
                   [attr.r]="s.r"
                   [attr.fill]="s.fill"
                   [attr.opacity]="s.opacity ?? null"
+                  [class.glow]="s.glow"
                 />
               }
               @case ('rect') {
@@ -127,7 +129,7 @@ import { companionInfo } from './companions';
           />
         </g>
       </g>
-      @if (pose().tear) {
+      @if (pose().tear && companion() !== 'nuee') {
         <path class="tear" [attr.d]="tearPath" [attr.fill]="tearColor" />
       }
       @if (pose().sparkles) {
@@ -263,7 +265,7 @@ export class CompanionComponent {
   readonly decorative = input(false, { transform: booleanAttribute });
 
   protected readonly cheering = signal(false);
-  protected readonly body = computed(() => BODIES[this.companion()]);
+  protected readonly body = computed(() => BODIES[this.companion()][this.mood()]);
   protected readonly pose = computed(() => POSES[this.mood()]);
   protected readonly label = computed(
     () =>

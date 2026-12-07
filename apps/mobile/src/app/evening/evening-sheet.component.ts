@@ -46,7 +46,7 @@ export interface EveningSheetData {
       @if (companion(); as c) {
         <telos-speech-bubble
           [companion]="c.id"
-          [text]="c.texts.eveningPrompt"
+          [text]="mood() ? c.texts.moodReplies[mood()! - 1]! : c.texts.eveningPrompt"
           [mood]="mood() ?? 4"
           [size]="52"
         />
@@ -66,6 +66,14 @@ export interface EveningSheetData {
         [ngModel]="note()"
         (ngModelChange)="note.set($event ?? '')"
       />
+      @if (todayGoals().length) {
+        <section class="group">
+          <h3 class="label">{{ t.today(todayDone(), todayGoals().length) }}</h3>
+          @for (g of todayGoals(); track g.id) {
+            <telos-goal-item [goal]="g" (toggled)="toggleToday($event)" (opened)="edit($event)" />
+          }
+        </section>
+      }
       <section class="group">
         <div class="row">
           <h3 class="label">{{ t.tomorrow }}</h3>
@@ -117,6 +125,9 @@ export class EveningSheetComponent implements OnInit {
   protected readonly mood = signal<Mood | null>(null);
   protected readonly note = signal('');
   protected readonly tomorrowGoals = signal<Goal[]>([]);
+  /** Objectifs du jour noté, pour cocher ce qui a été fait. */
+  protected readonly todayGoals = signal<Goal[]>([]);
+  protected readonly todayDone = computed(() => this.todayGoals().filter((g) => g.done).length);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly companion = computed(() => {
@@ -146,10 +157,17 @@ export class EveningSheetComponent implements OnInit {
       periodKey: goal.periodKey,
       todayKey: this.data.date,
     });
-    if (result?.role === 'deleted')
-      this.tomorrowGoals.update((l) => l.filter((g) => g.id !== result.id));
-    if (result?.role === 'saved')
-      this.tomorrowGoals.update((l) => l.map((g) => (g.id === result.goal.id ? result.goal : g)));
+    // L'objectif a pu changer de jour : on recharge les deux listes.
+    if (result) await this.loadGoals();
+  }
+
+  protected async toggleToday(goal: Goal): Promise<void> {
+    try {
+      const updated = await this.goals.update(goal.id, { done: !goal.done });
+      this.todayGoals.update((l) => l.map((g) => (g.id === updated.id ? updated : g)));
+    } catch (error) {
+      this.error.set(errorMessage(error));
+    }
   }
 
   protected async toggle(goal: Goal): Promise<void> {
@@ -181,17 +199,22 @@ export class EveningSheetComponent implements OnInit {
 
   private async load(): Promise<void> {
     try {
-      const [entry, tomorrow] = await Promise.all([
-        this.days.get(this.data.date),
-        this.goals.list('day', nextPeriodKey(this.data.date)),
-      ]);
+      const [entry] = await Promise.all([this.days.get(this.data.date), this.loadGoals()]);
       if (entry) {
         this.mood.set(entry.mood);
         this.note.set(entry.note ?? '');
       }
-      this.tomorrowGoals.set(tomorrow);
     } catch (error) {
       this.error.set(errorMessage(error));
     }
+  }
+
+  private async loadGoals(): Promise<void> {
+    const [today, tomorrow] = await Promise.all([
+      this.goals.list('day', this.data.date),
+      this.goals.list('day', nextPeriodKey(this.data.date)),
+    ]);
+    this.todayGoals.set(today);
+    this.tomorrowGoals.set(tomorrow);
   }
 }

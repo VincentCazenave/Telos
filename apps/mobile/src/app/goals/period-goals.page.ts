@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { IonContent, IonNote, IonRefresher, IonRefresherContent } from '@ionic/angular';
+import { IonButton, IonContent, IonNote, IonRefresher, IonRefresherContent } from '@ionic/angular';
 import {
   daysBetween,
   dayKeysIn,
@@ -19,6 +19,7 @@ import { ProgressBarComponent } from '../ui/progress-bar.component';
 import { ProgressRingComponent } from '../ui/progress-ring.component';
 import { GoalItemComponent } from './goal-item.component';
 import { GoalSheet } from './goal-sheet.service';
+import { currentPeriodKey } from './period-options';
 
 /**
  * Écran Mois ou Année : objectifs de la période, progression,
@@ -28,6 +29,7 @@ import { GoalSheet } from './goal-sheet.service';
   selector: 'telos-period-goals',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    IonButton,
     IonContent,
     IonNote,
     IonRefresher,
@@ -61,6 +63,24 @@ import { GoalSheet } from './goal-sheet.service';
     }
     .sub-progress telos-progress-bar {
       flex: 1;
+    }
+    .goal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-left: 46px;
+    }
+    .goal-actions ion-button {
+      --padding-start: 8px;
+      --padding-end: 8px;
+      min-height: 44px;
+      margin: 0;
+    }
+    .all-done {
+      flex: 1;
+      font-size: 13px;
+      color: var(--telos-text-muted);
     }
   `,
 })
@@ -122,6 +142,29 @@ export class PeriodGoalsPage {
       todayKey: this.today.key('day'),
     });
     if (result) await this.load();
+  }
+
+  /** « + étape » : un objectif de l'horizon du dessous, rattaché à celui-ci. */
+  protected async addStep(goal: Goal): Promise<void> {
+    const child = this.horizon() === 'year' ? 'month' : 'day';
+    const todayKey = this.today.key('day');
+    const result = await this.sheet.open({
+      horizon: child,
+      // Dans la période du parent : aujourd'hui (ou ce mois-ci) s'il y est, sinon son début.
+      // La fiche ramène une période passée au présent.
+      periodKey: currentPeriodKey(child, todayKey).startsWith(goal.periodKey)
+        ? currentPeriodKey(child, todayKey)
+        : `${goal.periodKey}-01`,
+      todayKey,
+      parentId: goal.id,
+    });
+    if (result) await this.load();
+  }
+
+  /** Toutes les étapes sont faites mais l'objectif n'est pas coché : on le propose. */
+  protected allStepsDone(goal: Goal): boolean {
+    const p = this.children().get(goal.id);
+    return !goal.done && !!p && p.total > 0 && p.done === p.total;
   }
 
   protected async toggle(goal: Goal): Promise<void> {

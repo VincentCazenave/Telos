@@ -15,6 +15,13 @@ export const GRAIN: CompanionTexts = {
     'Beaucoup de graines d’un coup… Trop d’objectifs peut être contre-productif. Garde l’essentiel ?',
   allDone: 'Tout est arrosé pour aujourd’hui. Bravo, ça pousse !',
   eveningPrompt: 'Comment a poussé ta journée ?',
+  moodReplies: [
+    'Les jours de pluie aussi font pousser. Repose-toi, je veille.',
+    'Une journée en friche, ça arrive. Demain, on replante.',
+    'Une journée tranquille. La graine pousse, même sans bruit.',
+    'Belle pousse aujourd’hui. Je suis fier de toi.',
+    'Quelle floraison ! Garde cette journée au chaud.',
+  ],
   notifications: {
     day: {
       title: 'Grain',
