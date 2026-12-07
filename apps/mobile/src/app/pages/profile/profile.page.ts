@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import {
   AlertController,
@@ -31,6 +31,7 @@ import { type ProfileChanges, UsersApi } from '../../core/users.api';
 import { Push } from '../../core/push';
 import { ThemeService } from '../../core/theme.service';
 import { GuideService } from '../../guide/guide.service';
+import { DataExport } from '../../core/data-export';
 import { FR } from '../../i18n/fr';
 
 type ReminderKey = 'dayAt' | 'eveningAt';
@@ -40,6 +41,7 @@ type ReminderKey = 'dayAt' | 'eveningAt';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
+    RouterLink,
     IonContent,
     IonSegment,
     IonSegmentButton,
@@ -59,6 +61,9 @@ export class ProfilePage {
   private readonly users = inject(UsersApi);
   private readonly permission = inject(NotificationPermission);
   private readonly alerts = inject(AlertController);
+  private readonly dataExport = inject(DataExport);
+  protected readonly legal = FR.legal;
+  protected readonly exporting = signal(false);
   private readonly guide = inject(GuideService);
   protected readonly guideLabel = FR.guide.replay;
   private readonly toasts = inject(ToastController);
@@ -180,5 +185,20 @@ export class ProfilePage {
 
   protected replayGuide(): Promise<void> {
     return this.guide.start();
+  }
+
+  protected async exportData(): Promise<void> {
+    this.exporting.set(true);
+    this.error.set(null);
+    try {
+      await this.dataExport.run();
+    } catch (error) {
+      // Feuille de partage fermée sans choisir : rien à signaler.
+      if (!String((error as Error)?.message ?? '').includes('cancel')) {
+        this.error.set(errorMessage(error));
+      }
+    } finally {
+      this.exporting.set(false);
+    }
   }
 }

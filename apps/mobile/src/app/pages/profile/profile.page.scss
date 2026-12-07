@@ -76,3 +76,17 @@
   border: 1px solid var(--telos-border);
   border-radius: var(--telos-radius-control);
 }
+
+.legal-links {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--telos-primary);
+    font-weight: 600;
+  }
+}

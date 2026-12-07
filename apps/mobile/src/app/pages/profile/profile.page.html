@@ -121,6 +121,18 @@
   </ion-button>
 
   <section class="telos-card block stack">
+    <h2 class="card-title">{{ legal.myData }}</h2>
+    <p class="telos-caption">{{ legal.exportHint }}</p>
+    <ion-button expand="block" fill="outline" [disabled]="exporting()" (click)="exportData()">
+      {{ legal.export }}
+    </ion-button>
+    <div class="legal-links">
+      <a routerLink="/legal/cgu">{{ legal.cgu }}</a>
+      <a routerLink="/legal/confidentialite">{{ legal.privacyTitle }}</a>
+    </div>
+  </section>
+
+  <section class="telos-card block stack">
     <h2 class="card-title">{{ t.account }}</h2>
     <p class="telos-caption">{{ user()?.email }}</p>
     <ion-button expand="block" fill="outline" (click)="logout()">{{ logoutLabel }}</ion-button>

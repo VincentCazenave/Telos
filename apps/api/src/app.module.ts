@@ -7,6 +7,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { type Env, validateEnv } from './config/env.js';
 import { DaysModule } from './days/days.module.js';
 import { GoalsModule } from './goals/goals.module.js';
+import { LegalController } from './legal/legal.controller.js';
 import { HealthController } from './health/health.controller.js';
 import { PushModule } from './push/push.module.js';
 import { ReviewsModule } from './reviews/reviews.module.js';
@@ -35,7 +36,7 @@ import { WrapModule } from './wrap/wrap.module.js';
     PushModule,
     VoiceModule,
   ],
-  controllers: [HealthController],
+  controllers: [HealthController, LegalController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

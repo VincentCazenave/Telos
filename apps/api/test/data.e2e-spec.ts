@@ -340,3 +340,40 @@ describe('suppression du compte', () => {
     }
   });
 });
+
+describe('export des données', () => {
+  it('rend tout le compte, et seulement le sien', async () => {
+    const dan = await signUp(ctx, { name: 'Dan' });
+    const other = await signUp(ctx);
+    await createGoal(dan, { title: 'Courir', horizon: 'year', periodKey: '2027' });
+    await createGoal(dan, { title: 'Lire', horizon: 'day', periodKey: '2026-03-02' });
+    await createGoal(other, { title: 'Pas à moi', horizon: 'year', periodKey: '2027' });
+    await as(dan).put('/days/2027-01-01', { mood: 4, note: 'Belle journée' }).expect(200);
+    await as(dan)
+      .put('/reviews/2027-01', { plus: ['ok'], minus: [] })
+      .expect(200);
+
+    const res = await as(dan).get('/me/export').expect(200);
+    expect(res.headers['cache-control']).toBe('no-store');
+    expect(res.body).toMatchObject({
+      format: 'telos-export',
+      version: 1,
+      user: { email: dan.email, name: 'Dan' },
+      days: [expect.objectContaining({ date: '2027-01-01', mood: 4, note: 'Belle journée' })],
+      reviews: [expect.objectContaining({ month: '2027-01', plus: ['ok'] })],
+    });
+    expect(res.body.goals.map((g: { title: string }) => g.title)).toEqual(['Lire', 'Courir']);
+    expect(JSON.stringify(res.body)).not.toContain('passwordHash');
+    await ctx.http().get('/me/export').expect(401);
+  });
+});
+
+describe('pages légales', () => {
+  it('sert CGU et confidentialité sans jeton, 404 sinon', async () => {
+    const res = await ctx.http().get('/legal/confidentialite').expect(200);
+    expect(res.headers['content-type']).toMatch(/text\/html/);
+    expect(res.text).toContain('Politique de confidentialité');
+    await ctx.http().get('/legal/cgu').expect(200);
+    await ctx.http().get('/legal/autre').expect(404);
+  });
+});

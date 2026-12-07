@@ -22,12 +22,14 @@ import type { Credentials } from '../core/auth.service';
 import { NotificationPermission } from '../core/notification-permission';
 import { SocialAuth, SocialCancelledError } from '../core/social-auth';
 import { FR } from '../i18n/fr';
+import { LegalConsentComponent } from '../legal/legal-consent.component';
 import { type FinishResult, ONBOARDING_STEPS, OnboardingService } from './onboarding.service';
 
 @Component({
   selector: 'telos-onboarding',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LegalConsentComponent,
     FormsModule,
     RouterLink,
     IonContent,
@@ -96,6 +98,9 @@ export class OnboardingPage {
     this.flow.next();
   }
 
+  /** Consentement aux CGU et au traitement des humeurs, obligatoire pour créer le compte. */
+  protected readonly consent = signal(false);
+
   protected createAccount(credentials: Credentials & { name?: string }): Promise<void> {
     return this.run(() => this.flow.finish(credentials));
   }
@@ -109,6 +114,11 @@ export class OnboardingPage {
   private async run(signUp: () => Promise<FinishResult>): Promise<void> {
     this.busy.set(true);
     this.error.set(null);
+    if (!this.consent()) {
+      this.error.set(FR.legal.required);
+      this.busy.set(false);
+      return;
+    }
     try {
       const { goalFailed } = await signUp();
       await this.router.navigateByUrl('/tabs/aujourdhui', {

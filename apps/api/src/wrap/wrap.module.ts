@@ -3,6 +3,8 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { DayEntry, DayEntrySchema } from '../days/day-entry.schema.js';
 import { Goal, GoalSchema } from '../goals/goal.schema.js';
 import { MonthReview, MonthReviewSchema } from '../reviews/month-review.schema.js';
+import { UsersModule } from '../users/users.module.js';
+import { ExportController } from './export.controller.js';
 import { WrapController } from './wrap.controller.js';
 import { WrapService } from './wrap.service.js';
 
@@ -13,8 +15,9 @@ import { WrapService } from './wrap.service.js';
       { name: DayEntry.name, schema: DayEntrySchema },
       { name: MonthReview.name, schema: MonthReviewSchema },
     ]),
+    UsersModule,
   ],
-  controllers: [WrapController],
+  controllers: [WrapController, ExportController],
   providers: [WrapService],
 })
 export class WrapModule {}

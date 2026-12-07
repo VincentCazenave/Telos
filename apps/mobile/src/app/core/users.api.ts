@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { User } from '@telos/shared';
+import type { AccountExport, User } from '@telos/shared';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from './api';
 
@@ -16,6 +16,11 @@ export class UsersApi {
 
   update(changes: ProfileChanges): Promise<User> {
     return firstValueFrom(this.http.patch<User>(`${this.api}/me`, changes));
+  }
+
+  /** Toutes les données du compte (droit d'accès RGPD). */
+  export(): Promise<AccountExport> {
+    return firstValueFrom(this.http.get<AccountExport>(`${this.api}/me/export`));
   }
 
   /** Supprime le compte et toutes ses données, côté serveur. */
