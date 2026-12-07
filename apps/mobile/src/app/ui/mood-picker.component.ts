@@ -48,9 +48,26 @@ import { FR } from '../i18n/fr';
       font: inherit;
       cursor: pointer;
     }
+    button {
+      transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+    }
     button.selected {
       border-color: var(--telos-primary);
       background: var(--telos-soft);
+      animation: picked 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+    @keyframes picked {
+      0% {
+        transform: scale(0.92);
+      }
+      60% {
+        transform: scale(1.05);
+      }
+      100% {
+        transform: scale(1);
+      }
     }
     .swatch {
       width: 28px;
