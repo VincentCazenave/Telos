@@ -1,10 +1,10 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { type Horizon, HORIZONS, LIMITS } from '@telos/shared';
-import { type HydratedDocument, Types } from 'mongoose';
+import { type HydratedDocument, SchemaTypes, Types } from 'mongoose';
 
 @Schema({ timestamps: true, collection: 'goals' })
 export class Goal {
-  @Prop({ type: Types.ObjectId, required: true })
+  @Prop({ type: SchemaTypes.ObjectId, required: true })
   userId: Types.ObjectId;
 
   @Prop({ required: true, trim: true, maxlength: LIMITS.goalTitleMax })
@@ -21,7 +21,7 @@ export class Goal {
   periodKey: string;
 
   /** Objectif de l'horizon supérieur, dans la période parente. */
-  @Prop({ type: Types.ObjectId })
+  @Prop({ type: SchemaTypes.ObjectId })
   parentId?: Types.ObjectId;
 
   @Prop({ default: false })

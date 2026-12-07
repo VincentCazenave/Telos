@@ -1,10 +1,10 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { DAY_ENTRY_SOURCES, type DayEntrySource, LIMITS, type Mood, MOODS } from '@telos/shared';
-import { type HydratedDocument, Types } from 'mongoose';
+import { type HydratedDocument, SchemaTypes, Types } from 'mongoose';
 
 @Schema({ timestamps: true, collection: 'day_entries' })
 export class DayEntry {
-  @Prop({ type: Types.ObjectId, required: true })
+  @Prop({ type: SchemaTypes.ObjectId, required: true })
   userId: Types.ObjectId;
 
   /** 'YYYY-MM-DD' dans le fuseau de l'utilisateur. */
