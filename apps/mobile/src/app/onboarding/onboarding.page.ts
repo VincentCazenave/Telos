@@ -9,18 +9,20 @@ import {
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { IonButton, IonContent, IonIcon, IonInput, IonNote } from '@ionic/angular';
-import { COMPANIONS, type CompanionId, LIMITS } from '@telos/shared';
+import { type AuthProvider, COMPANIONS, type CompanionId, LIMITS } from '@telos/shared';
 import { addIcons } from 'ionicons';
 import { chevronBackOutline } from 'ionicons/icons';
 import { CredentialsFormComponent } from '../auth/credentials-form.component';
+import { SocialButtonsComponent } from '../auth/social-buttons.component';
 import { CompanionComponent } from '../companions/companion.component';
 import { COMPANION_INFO } from '../companions/companions';
 import { SpeechBubbleComponent } from '../companions/speech-bubble.component';
 import { errorMessage } from '../core/api-error';
 import type { Credentials } from '../core/auth.service';
 import { NotificationPermission } from '../core/notification-permission';
+import { SocialAuth, SocialCancelledError } from '../core/social-auth';
 import { FR } from '../i18n/fr';
-import { ONBOARDING_STEPS, OnboardingService } from './onboarding.service';
+import { type FinishResult, ONBOARDING_STEPS, OnboardingService } from './onboarding.service';
 
 @Component({
   selector: 'telos-onboarding',
@@ -36,6 +38,7 @@ import { ONBOARDING_STEPS, OnboardingService } from './onboarding.service';
     CompanionComponent,
     SpeechBubbleComponent,
     CredentialsFormComponent,
+    SocialButtonsComponent,
   ],
   templateUrl: './onboarding.page.html',
   styleUrl: './onboarding.page.scss',
@@ -44,6 +47,7 @@ export class OnboardingPage {
   protected readonly flow = inject(OnboardingService);
   private readonly permission = inject(NotificationPermission);
   private readonly router = inject(Router);
+  private readonly social = inject(SocialAuth);
   private readonly hero = viewChild(CompanionComponent);
 
   protected readonly t = FR.onboarding;
@@ -92,19 +96,27 @@ export class OnboardingPage {
     this.flow.next();
   }
 
-  protected async createAccount(credentials: Credentials & { name?: string }): Promise<void> {
+  protected createAccount(credentials: Credentials & { name?: string }): Promise<void> {
+    return this.run(() => this.flow.finish(credentials));
+  }
+
+  protected createAccountWith(provider: AuthProvider): Promise<void> {
+    return this.run(async () =>
+      this.flow.finishWith(provider, await this.social.idToken(provider)),
+    );
+  }
+
+  private async run(signUp: () => Promise<FinishResult>): Promise<void> {
     this.busy.set(true);
     this.error.set(null);
     try {
-      const wantedGoal = this.flow.firstGoal().trim() !== '';
-      const { goalCreated } = await this.flow.finish(credentials);
-      const goalFailed = wantedGoal && !goalCreated;
+      const { goalFailed } = await signUp();
       await this.router.navigateByUrl('/tabs/aujourdhui', {
         replaceUrl: true,
         state: goalFailed ? { notice: this.t.goalFailed } : {},
       });
     } catch (error) {
-      this.error.set(errorMessage(error));
+      if (!(error instanceof SocialCancelledError)) this.error.set(errorMessage(error));
     } finally {
       this.busy.set(false);
     }

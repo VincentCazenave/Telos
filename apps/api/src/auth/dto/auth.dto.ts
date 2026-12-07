@@ -1,6 +1,6 @@
-import { LIMITS } from '@telos/shared';
+import { AUTH_PROVIDERS, type AuthProvider, LIMITS } from '@telos/shared';
 import { Transform } from 'class-transformer';
-import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsIn, IsString, MaxLength, MinLength } from 'class-validator';
 import { ProfileDto } from '../../users/dto/profile.dto.js';
 
 const normalizeEmail = ({ value }: { value: unknown }): unknown =>
@@ -34,4 +34,18 @@ export class RefreshDto {
   @IsString()
   @MaxLength(200)
   refreshToken: string;
+}
+
+/**
+ * Connexion avec Google ou Apple. Le profil (compagnon, rappels…) choisi pendant
+ * l'onboarding n'est appliqué qu'à la création du compte.
+ */
+export class SocialLoginDto extends ProfileDto {
+  @IsIn(AUTH_PROVIDERS)
+  provider: AuthProvider;
+
+  @IsString()
+  @MinLength(20)
+  @MaxLength(4096)
+  idToken: string;
 }

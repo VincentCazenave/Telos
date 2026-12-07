@@ -7,6 +7,7 @@ import type { Env } from '../config/env.js';
 import { UsersModule } from '../users/users.module.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
+import { IdTokenVerifier } from './id-token.verifier.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { RefreshToken, RefreshTokenSchema } from './refresh-token.schema.js';
 
@@ -22,6 +23,6 @@ import { RefreshToken, RefreshTokenSchema } from './refresh-token.schema.js';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, { provide: APP_GUARD, useClass: JwtAuthGuard }],
+  providers: [AuthService, IdTokenVerifier, { provide: APP_GUARD, useClass: JwtAuthGuard }],
 })
 export class AuthModule {}

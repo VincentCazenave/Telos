@@ -8,7 +8,8 @@ import { type Model, Types } from 'mongoose';
 import type { Env } from '../config/env.js';
 import { toPublicUser } from '../users/user.mapper.js';
 import { User } from '../users/user.schema.js';
-import type { LoginDto, RegisterDto } from './dto/auth.dto.js';
+import type { LoginDto, RegisterDto, SocialLoginDto } from './dto/auth.dto.js';
+import { IdTokenVerifier } from './id-token.verifier.js';
 import { RefreshToken } from './refresh-token.schema.js';
 import {
   formatRefreshToken,
@@ -22,6 +23,11 @@ export interface AuthResult extends AuthTokens {
   user: PublicUser;
 }
 
+export interface SocialAuthResult extends AuthResult {
+  /** true si le compte vient d'être créé (l'app enchaîne alors sur l'accueil). */
+  created: boolean;
+}
+
 const INVALID_CREDENTIALS = 'Email ou mot de passe incorrect';
 const INVALID_REFRESH = 'Session expirée, reconnecte-toi';
 
@@ -32,6 +38,7 @@ export class AuthService {
     @InjectModel(RefreshToken.name) private readonly refreshTokens: Model<RefreshToken>,
     private readonly jwt: JwtService,
     private readonly config: ConfigService<Env, true>,
+    private readonly idTokens: IdTokenVerifier,
   ) {}
 
   async register({ password, ...profile }: RegisterDto): Promise<AuthResult> {
@@ -45,9 +52,34 @@ export class AuthService {
 
   async login({ email, password }: LoginDto): Promise<AuthResult> {
     const user = await this.users.findOne({ email }).select('+passwordHash').exec();
-    const valid = user ? await argon2.verify(user.passwordHash, password) : false;
+    // Un compte créé avec Google ou Apple n'a pas de mot de passe.
+    const valid = user?.passwordHash ? await argon2.verify(user.passwordHash, password) : false;
     if (!user || !valid) throw new UnauthorizedException(INVALID_CREDENTIALS);
     return this.issue(user._id, toPublicUser(user));
+  }
+
+  /**
+   * Google ou Apple : retrouve le compte par identifiant du fournisseur, sinon
+   * par email vérifié (le compte est alors lié), sinon le crée.
+   */
+  async social({ provider, idToken, ...profile }: SocialLoginDto): Promise<SocialAuthResult> {
+    const identity = await this.idTokens.verify(provider, idToken);
+    const field = provider === 'google' ? 'googleId' : 'appleId';
+    const linked = await this.users.findOne({ [field]: identity.subject }).exec();
+    if (linked) return { ...(await this.issue(linked._id, toPublicUser(linked))), created: false };
+
+    const existing = await this.users.findOne({ email: identity.email }).exec();
+    if (existing) {
+      await this.users.updateOne({ _id: existing._id }, { $set: { [field]: identity.subject } });
+      return { ...(await this.issue(existing._id, toPublicUser(existing))), created: false };
+    }
+
+    const user = await this.users.create({
+      ...profile,
+      email: identity.email,
+      [field]: identity.subject,
+    });
+    return { ...(await this.issue(user._id, toPublicUser(user))), created: true };
   }
 
   /** Rotation : l'ancien jeton est supprimé, un nouveau couple est émis. */

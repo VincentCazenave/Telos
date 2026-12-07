@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import type { AuthTokens, User } from '@telos/shared';
+import type { AuthProvider, AuthTokens, User } from '@telos/shared';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from './api';
 import { TokenStorage } from './token-storage';
@@ -77,6 +77,25 @@ export class AuthService {
     return this.open(
       await firstValueFrom(this.http.post<AuthResult>(`${this.api}/auth/register`, payload)),
     );
+  }
+
+  /**
+   * Connexion avec le jeton d'identité Google ou Apple. Le profil n'est appliqué
+   * que si le compte est créé ; `created` le dit.
+   */
+  async social(
+    provider: AuthProvider,
+    idToken: string,
+    profile: Omit<RegisterPayload, keyof Credentials> = {},
+  ): Promise<{ user: User; created: boolean }> {
+    const result = await firstValueFrom(
+      this.http.post<AuthResult & { created: boolean }>(`${this.api}/auth/social`, {
+        provider,
+        idToken,
+        ...profile,
+      }),
+    );
+    return { user: await this.open(result), created: result.created };
   }
 
   async logout(): Promise<void> {

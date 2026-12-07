@@ -27,8 +27,17 @@ export class User {
   @Prop({ required: true, unique: true, lowercase: true, trim: true })
   email: string;
 
-  @Prop({ required: true, select: false })
-  passwordHash: string;
+  /** Absent pour un compte créé avec Google ou Apple. */
+  @Prop({ select: false })
+  passwordHash?: string;
+
+  /** Identifiant Google (claim `sub`), si le compte est lié à Google. */
+  @Prop({ select: false })
+  googleId?: string;
+
+  /** Identifiant Apple (claim `sub`), si le compte est lié à Apple. */
+  @Prop({ select: false })
+  appleId?: string;
 
   @Prop({ trim: true })
   name?: string;
@@ -51,3 +60,5 @@ export class User {
 
 export type UserDocument = HydratedDocument<User>;
 export const UserSchema = SchemaFactory.createForClass(User);
+UserSchema.index({ googleId: 1 }, { unique: true, sparse: true });
+UserSchema.index({ appleId: 1 }, { unique: true, sparse: true });

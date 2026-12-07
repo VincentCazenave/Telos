@@ -8,13 +8,15 @@ import { OnboardingService } from './onboarding.service';
 describe('OnboardingService', () => {
   const register = jest.fn();
   const create = jest.fn();
+  const social = jest.fn();
 
   beforeEach(() => {
     register.mockReset().mockResolvedValue({});
     create.mockReset().mockResolvedValue({});
+    social.mockReset().mockResolvedValue({ user: {}, created: true });
     TestBed.configureTestingModule({
       providers: [
-        { provide: AuthService, useValue: { register } },
+        { provide: AuthService, useValue: { register, social } },
         { provide: GoalsApi, useValue: { create } },
         { provide: ThemeService, useValue: { preference: () => 'dark' } },
         {
@@ -45,7 +47,7 @@ describe('OnboardingService', () => {
     flow.remindersEnabled.set(true);
 
     await expect(flow.finish({ email: 'a@b.fr', password: 'motdepasse' })).resolves.toEqual({
-      goalCreated: true,
+      goalFailed: false,
     });
     expect(register).toHaveBeenCalledWith({
       email: 'a@b.fr',
@@ -77,7 +79,7 @@ describe('OnboardingService', () => {
     const flow = TestBed.inject(OnboardingService);
     flow.firstGoal.set('Lire 24 livres');
     await expect(flow.finish({ email: 'a@b.fr', password: 'motdepasse' })).resolves.toEqual({
-      goalCreated: false,
+      goalFailed: true,
     });
   });
 
@@ -89,5 +91,26 @@ describe('OnboardingService', () => {
     await expect(flow.finish({ email: 'a@b.fr', password: 'motdepasse' })).rejects.toThrow('409');
     expect(flow.firstGoal()).toBe('Méditer');
     expect(flow.step()).toBe(2);
+  });
+
+  it('avec Google ou Apple : envoie le profil, puis le premier objectif', async () => {
+    const flow = TestBed.inject(OnboardingService);
+    flow.companion.set('tico');
+    flow.firstGoal.set('Courir');
+    await expect(flow.finishWith('google', 'jeton')).resolves.toEqual({ goalFailed: false });
+    expect(social).toHaveBeenCalledWith(
+      'google',
+      'jeton',
+      expect.objectContaining({ companion: 'tico' }),
+    );
+    expect(create).toHaveBeenCalled();
+  });
+
+  it('compte Google déjà existant : pas de premier objectif ajouté', async () => {
+    social.mockResolvedValue({ user: {}, created: false });
+    const flow = TestBed.inject(OnboardingService);
+    flow.firstGoal.set('Courir');
+    await expect(flow.finishWith('apple', 'jeton')).resolves.toEqual({ goalFailed: false });
+    expect(create).not.toHaveBeenCalled();
   });
 });

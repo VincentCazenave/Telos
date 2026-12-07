@@ -1,6 +1,8 @@
 import { getConnectionToken } from '@nestjs/mongoose';
 import { type Connection, Types } from 'mongoose';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { UnauthorizedException } from '@nestjs/common';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { IdTokenVerifier, type SocialIdentity } from '../src/auth/id-token.verifier.js';
 import { createTestApp, signUp, type TestContext } from './app.js';
 
 let ctx: TestContext;
@@ -219,5 +221,63 @@ describe('suppression du compte', () => {
       .expect(401);
     expect(await db.collection('goals').countDocuments({ userId })).toBe(0);
     expect(await db.collection('refresh_tokens').countDocuments({ userId })).toBe(0);
+  });
+});
+
+describe('connexion Google / Apple', () => {
+  /** Le vrai contrôle de signature est testé à part (id-token.verifier.spec.ts). */
+  function fakeProvider(identity: SocialIdentity | null): void {
+    const verifier = ctx.app.get(IdTokenVerifier);
+    vi.spyOn(verifier, 'verify').mockImplementation(async () => {
+      if (!identity) throw new UnauthorizedException('refusé');
+      return identity;
+    });
+  }
+  const idToken = 'x'.repeat(40);
+
+  it('crée le compte avec le profil de l’onboarding, puis le retrouve', async () => {
+    fakeProvider({ provider: 'google', subject: 'g-1', email: 'google@exemple.fr' });
+    const first = await ctx
+      .http()
+      .post('/auth/social')
+      .send({ provider: 'google', idToken, companion: 'nuee' })
+      .expect(200);
+    expect(first.body.created).toBe(true);
+    expect(first.body.user).toMatchObject({ email: 'google@exemple.fr', companion: 'nuee' });
+
+    const again = await ctx
+      .http()
+      .post('/auth/social')
+      .send({ provider: 'google', idToken, companion: 'tico' })
+      .expect(200);
+    expect(again.body.created).toBe(false);
+    expect(again.body.user.id).toBe(first.body.user.id);
+    expect(again.body.user.companion).toBe('nuee');
+
+    // Pas de mot de passe : la connexion par email échoue proprement.
+    await ctx
+      .http()
+      .post('/auth/login')
+      .send({ email: 'google@exemple.fr', password: 'nimportequoi' })
+      .expect(401);
+  });
+
+  it('lie Apple à un compte email existant', async () => {
+    const account = await signUp(ctx);
+    fakeProvider({ provider: 'apple', subject: 'a-1', email: account.email });
+    const res = await ctx
+      .http()
+      .post('/auth/social')
+      .send({ provider: 'apple', idToken })
+      .expect(200);
+    expect(res.body.created).toBe(false);
+    expect(res.body.user.id).toBe(account.id);
+  });
+
+  it('refuse un jeton invalide ou un fournisseur inconnu', async () => {
+    fakeProvider(null);
+    await ctx.http().post('/auth/social').send({ provider: 'google', idToken }).expect(401);
+    await ctx.http().post('/auth/social').send({ provider: 'facebook', idToken }).expect(400);
+    vi.restoreAllMocks();
   });
 });

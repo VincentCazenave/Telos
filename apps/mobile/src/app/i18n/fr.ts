@@ -5,6 +5,11 @@
 export const FR = {
   app: { name: 'Telos' },
   tabs: { today: "Aujourd'hui", month: 'Mois', year: 'Année', profile: 'Profil' },
+  social: {
+    apple: 'Continuer avec Apple',
+    google: 'Continuer avec Google',
+    or: 'ou avec ton email',
+  },
   auth: {
     loginTitle: 'Content de te revoir',
     email: 'Email',
