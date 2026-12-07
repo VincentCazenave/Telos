@@ -8,7 +8,13 @@ import { User, type UserDocument } from './user.schema.js';
  * Collections qui contiennent des données d'utilisateur (champ `userId`),
  * vidées à la suppression du compte. Chaque module de données s'y ajoute.
  */
-export const USER_OWNED_COLLECTIONS = ['refresh_tokens', 'goals', 'day_entries', 'month_reviews'];
+export const USER_OWNED_COLLECTIONS = [
+  'refresh_tokens',
+  'goals',
+  'day_entries',
+  'month_reviews',
+  'devices',
+];
 
 @Injectable()
 export class UsersService {

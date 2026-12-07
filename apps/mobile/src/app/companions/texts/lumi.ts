@@ -1,3 +1,4 @@
+import { COMPANION_NOTIFICATIONS } from '@telos/shared';
 import type { CompanionTexts } from '../companion-texts';
 
 /** Lumi : une luciole, curieuse, joueuse. */
@@ -21,12 +22,5 @@ export const LUMI: CompanionTexts = {
     'Tu me fais briller ! Belle journée.',
     'Je scintille de partout ! Quelle journée !',
   ],
-  notifications: {
-    day: {
-      title: 'Lumi',
-      body: 'Je brille plus fort à chaque objectif coché. On regarde ta journée ?',
-    },
-    evening: { title: 'Lumi', body: 'Je brille plus fort quand tu me racontes ta journée. 30 s ?' },
-    month: { title: 'Lumi', body: 'Le mois s’éteint doucement. On allume le bilan ?' },
-  },
+  notifications: COMPANION_NOTIFICATIONS.lumi,
 };

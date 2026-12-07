@@ -1,3 +1,4 @@
+import { COMPANION_NOTIFICATIONS } from '@telos/shared';
 import type { CompanionTexts } from '../companion-texts';
 
 /** Grain : une graine, patient, jardinier. */
@@ -22,12 +23,5 @@ export const GRAIN: CompanionTexts = {
     'Belle pousse aujourd’hui. Je suis fier de toi.',
     'Quelle floraison ! Garde cette journée au chaud.',
   ],
-  notifications: {
-    day: {
-      title: 'Grain',
-      body: 'Un objectif coché, une feuille de plus. On jette un œil à ta journée ?',
-    },
-    evening: { title: 'Grain', body: 'La journée se pose. 30 secondes pour noter ton humeur ?' },
-    month: { title: 'Grain', body: 'Le mois se termine. On regarde ce qui a poussé ?' },
-  },
+  notifications: COMPANION_NOTIFICATIONS.grain,
 };

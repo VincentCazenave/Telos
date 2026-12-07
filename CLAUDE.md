@@ -143,6 +143,8 @@ GET    /goals/daily?from=2026-01-01&to=2026-12-31 # [{ date, total, done }] obje
 GET    /days?from=2026-01-01&to=2026-12-31
 PUT    /days/:date
 GET    /reviews/:month    PUT /reviews/:month
+PUT    /devices { token, platform }    DELETE /devices/:token   # push (V2)
+POST   /push/tick { secret }               # CRON Scaleway toutes les 15 min, voir docs/notifications-push.md
 GET    /wrap/:year                         # { year, goals, days, reviews } de l'année, pour le wrap (calculé dans l'app)
 ```
 

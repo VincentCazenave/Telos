@@ -1,3 +1,4 @@
+import { COMPANION_NOTIFICATIONS } from '@telos/shared';
 import type { CompanionTexts } from '../companion-texts';
 
 /** Nuée : un petit nuage, rêveuse, introspective. */
@@ -23,9 +24,5 @@ export const NUEE: CompanionTexts = {
     'Quelques éclaircies, c’est doux à entendre.',
     'Grand ciel bleu ! Savoure cette journée.',
   ],
-  notifications: {
-    day: { title: 'Nuée', body: 'Une petite pause ? Regarde où en sont tes objectifs du jour.' },
-    evening: { title: 'Nuée', body: 'La journée se termine. Comment tu te sens ce soir ?' },
-    month: { title: 'Nuée', body: 'Un mois de plus. On prend un moment pour le bilan ?' },
-  },
+  notifications: COMPANION_NOTIFICATIONS.nuee,
 };

@@ -28,6 +28,7 @@ import { errorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
 import { NotificationPermission } from '../../core/notification-permission';
 import { type ProfileChanges, UsersApi } from '../../core/users.api';
+import { Push } from '../../core/push';
 import { ThemeService } from '../../core/theme.service';
 import { FR } from '../../i18n/fr';
 
@@ -59,6 +60,7 @@ export class ProfilePage {
   private readonly alerts = inject(AlertController);
   private readonly toasts = inject(ToastController);
   private readonly router = inject(Router);
+  private readonly push = inject(Push);
 
   protected readonly t = FR.profile;
   protected readonly logoutLabel = FR.auth.logout;
@@ -109,12 +111,15 @@ export class ProfilePage {
   }
 
   protected async allowNotifications(): Promise<void> {
-    this.notificationsBlocked.set(!(await this.permission.request()));
+    const granted = await this.permission.request();
+    this.notificationsBlocked.set(!granted);
+    if (granted) await this.push.start();
     const user = this.user();
     if (user) this.auth.setUser({ ...user }); // relance la programmation des rappels
   }
 
   protected async logout(): Promise<void> {
+    await this.push.stop();
     await this.auth.logout();
     await this.router.navigateByUrl('/connexion', { replaceUrl: true });
   }
@@ -131,6 +136,7 @@ export class ProfilePage {
     await alert.present();
     if ((await alert.onDidDismiss()).role !== 'destructive') return;
     try {
+      await this.push.stop();
       await this.users.remove();
       await this.auth.clear();
       await this.router.navigateByUrl('/bienvenue', { replaceUrl: true });
