@@ -1,0 +1,16 @@
+{
+  "name": "@telos/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Types, enums, limites et utilitaires de périodes partagés par l'API et l'app mobile",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "jest"
+  }
+}
