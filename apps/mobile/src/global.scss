@@ -59,3 +59,13 @@ ion-content {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Bottom sheets : coins arrondis en haut. */
+ion-modal.telos-sheet {
+  --border-radius: var(--telos-radius-sheet);
+  --background: var(--telos-bg);
+}
+
+ion-modal.telos-sheet::part(content) {
+  border-radius: var(--telos-radius-sheet) var(--telos-radius-sheet) 0 0;
+}

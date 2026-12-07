@@ -9,5 +9,9 @@ module.exports = {
       { tsconfig: '<rootDir>/tsconfig.spec.json', stringifyContentPathRegex: '\\.(html|svg)$' },
     ],
   },
+  // ionicons n'exporte ses composants qu'en ESM (« import ») : on pointe Jest sur le fichier.
+  moduleNameMapper: {
+    '^ionicons/components/(.*)$': '<rootDir>/../../node_modules/ionicons/components/$1',
+  },
   transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$|@ionic|ionicons|@stencil|@capacitor)'],
 };

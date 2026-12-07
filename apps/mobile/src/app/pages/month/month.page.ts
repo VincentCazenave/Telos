@@ -1,19 +1,16 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { IonContent } from '@ionic/angular';
-import { FR } from '../../i18n/fr';
+import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
+import { PeriodGoalsPage } from '../../goals/period-goals.page';
 
 @Component({
   selector: 'telos-month',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonContent],
-  template: `
-    <ion-content class="telos-page">
-      <h1 class="telos-screen-title">{{ title }}</h1>
-      <p class="telos-caption">{{ placeholder }}</p>
-    </ion-content>
-  `,
+  imports: [PeriodGoalsPage],
+  template: `<telos-period-goals horizon="month" />`,
 })
 export class MonthPage {
-  protected readonly title = FR.tabs.month;
-  protected readonly placeholder = FR.placeholders.month;
+  private readonly view = viewChild.required(PeriodGoalsPage);
+
+  ionViewWillEnter(): void {
+    this.view().ionViewWillEnter();
+  }
 }
