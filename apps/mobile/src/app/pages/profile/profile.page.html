@@ -116,6 +116,10 @@
     </div>
   </section>
 
+  <ion-button class="block" expand="block" fill="outline" (click)="replayGuide()">
+    {{ guideLabel }}
+  </ion-button>
+
   <section class="telos-card block stack">
     <h2 class="card-title">{{ t.account }}</h2>
     <p class="telos-caption">{{ user()?.email }}</p>

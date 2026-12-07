@@ -9,6 +9,8 @@ export const TICO: CompanionTexts = {
   firstGoal: 'Commence par une seule grande ambition. On découpera en mois ensemble ensuite.',
   reminders: 'Je te secoue un peu à 18 h pour tes objectifs, et à 21 h on fait le point. Deal ?',
   account: 'Dernière ligne droite : crée ton compte et on attaque !',
+  guideWelcome: 'Bienvenue ! Petit tour express de l’app, 30 secondes chrono ?',
+  guideEnd: 'C’est tout ! Allez, on allume la première mèche ?',
   firstDay: 'Premier jour, page blanche. Ajoute un objectif et on démarre fort !',
   greeting: "Plus qu'un objectif et la journée est pliée. On y va ?",
   tooManyGoals:

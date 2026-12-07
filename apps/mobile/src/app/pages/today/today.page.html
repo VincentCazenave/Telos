@@ -8,7 +8,7 @@
       <p class="telos-caption date">{{ dateLabel() }}</p>
       <h1 class="telos-screen-title">{{ t.hello(user()?.name) }}</h1>
     </div>
-    <telos-add-button [label]="t.add" [disabled]="full()" (pressed)="add()" />
+    <telos-add-button data-guide="add" [label]="t.add" [disabled]="full()" (pressed)="add()" />
   </header>
 
   @if (notice()) {
@@ -24,7 +24,7 @@
     </div>
   }
 
-  <section class="telos-card block stack">
+  <section class="telos-card block stack" data-guide="today">
     <div class="card-head">
       <h2 class="card-title">{{ t.todayTitle }}</h2>
       @if (progress().total > 0) {
@@ -47,7 +47,7 @@
   </section>
 
   @if (companion(); as c) {
-    <section class="telos-card block stack">
+    <section class="telos-card block stack" data-guide="evening">
       <div class="card-head">
         <h2 class="card-title">{{ t.eveningCard(c.name) }}</h2>
         <button type="button" class="link" (click)="openEvening()">

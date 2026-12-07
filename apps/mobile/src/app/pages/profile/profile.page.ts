@@ -30,6 +30,7 @@ import { NotificationPermission } from '../../core/notification-permission';
 import { type ProfileChanges, UsersApi } from '../../core/users.api';
 import { Push } from '../../core/push';
 import { ThemeService } from '../../core/theme.service';
+import { GuideService } from '../../guide/guide.service';
 import { FR } from '../../i18n/fr';
 
 type ReminderKey = 'dayAt' | 'eveningAt';
@@ -58,6 +59,8 @@ export class ProfilePage {
   private readonly users = inject(UsersApi);
   private readonly permission = inject(NotificationPermission);
   private readonly alerts = inject(AlertController);
+  private readonly guide = inject(GuideService);
+  protected readonly guideLabel = FR.guide.replay;
   private readonly toasts = inject(ToastController);
   private readonly router = inject(Router);
   private readonly push = inject(Push);
@@ -173,5 +176,9 @@ export class ProfilePage {
     } catch {
       this.notificationsBlocked.set(false);
     }
+  }
+
+  protected replayGuide(): Promise<void> {
+    return this.guide.start();
   }
 }

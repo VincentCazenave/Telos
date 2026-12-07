@@ -12,6 +12,9 @@ export interface CompanionTexts {
   reminders: string;
   /** Création du compte (étape 5). */
   account: string;
+  /** Visite guidée à la première connexion : accueil, puis dernier mot. */
+  guideWelcome: string;
+  guideEnd: string;
   /** Aujourd'hui, premier jour, aucun objectif. */
   firstDay: string;
   /** Aujourd'hui, en journée. */

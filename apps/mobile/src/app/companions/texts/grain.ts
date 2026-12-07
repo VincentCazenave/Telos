@@ -10,6 +10,8 @@ export const GRAIN: CompanionTexts = {
   reminders:
     'Je passerai te voir deux fois par jour, en douceur : à 18 h pour tes objectifs, à 21 h pour ta soirée.',
   account: 'Dernière étape : un compte pour que rien de ce qu’on plante ne se perde.',
+  guideWelcome: 'Bienvenue dans ton jardin ! Je te fais faire le tour en 30 secondes.',
+  guideEnd: 'Voilà, tu connais tout le jardin. À toi de planter !',
   firstDay: 'La terre est prête. Ajoute ton premier objectif du jour, même tout petit.',
   greeting: 'Un objectif coché, une feuille de plus.',
   tooManyGoals:
