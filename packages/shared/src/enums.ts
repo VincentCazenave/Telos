@@ -46,3 +46,7 @@ export function isCompanionId(value: unknown): value is CompanionId {
 export function isThemePreference(value: unknown): value is ThemePreference {
   return typeof value === 'string' && (THEME_PREFERENCES as readonly string[]).includes(value);
 }
+
+/** Fournisseurs de connexion en plus de l'email (V2). Apple est obligatoire dès que Google est proposé. */
+export const AUTH_PROVIDERS = ['google', 'apple'] as const;
+export type AuthProvider = (typeof AUTH_PROVIDERS)[number];

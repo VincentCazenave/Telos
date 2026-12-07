@@ -8,11 +8,20 @@ import { AuthService, type Credentials } from '../core/auth.service';
 import { ThemeService } from '../core/theme.service';
 import { FR } from '../i18n/fr';
 import { CredentialsFormComponent } from './credentials-form.component';
+import { SocialButtonsComponent } from './social-buttons.component';
+import { SocialAuth, SocialCancelledError } from '../core/social-auth';
+import type { AuthProvider, User } from '@telos/shared';
 
 @Component({
   selector: 'telos-login',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonContent, RouterLink, CompanionComponent, CredentialsFormComponent],
+  imports: [
+    IonContent,
+    RouterLink,
+    CompanionComponent,
+    CredentialsFormComponent,
+    SocialButtonsComponent,
+  ],
   template: `
     <ion-content>
       <main class="wrap">
@@ -27,6 +36,7 @@ import { CredentialsFormComponent } from './credentials-form.component';
         </header>
 
         <h2 class="title">{{ t.loginTitle }}</h2>
+        <telos-social-buttons [busy]="busy()" (chosen)="loginWith($event)" />
         <telos-credentials-form
           [submitLabel]="t.login"
           [busy]="busy()"
@@ -85,6 +95,7 @@ export class LoginPage {
   private readonly auth = inject(AuthService);
   private readonly theme = inject(ThemeService);
   private readonly router = inject(Router);
+  private readonly social = inject(SocialAuth);
 
   protected readonly t = FR.auth;
   protected readonly appName = FR.app.name;
@@ -92,15 +103,27 @@ export class LoginPage {
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
 
-  protected async login(credentials: Credentials): Promise<void> {
+  protected login(credentials: Credentials): Promise<void> {
+    return this.run(() => this.auth.login(credentials));
+  }
+
+  /** Google ou Apple : un compte inconnu est créé avec les réglages par défaut. */
+  protected loginWith(provider: AuthProvider): Promise<void> {
+    return this.run(async () => {
+      const idToken = await this.social.idToken(provider);
+      return (await this.auth.social(provider, idToken)).user;
+    });
+  }
+
+  private async run(signIn: () => Promise<User>): Promise<void> {
     this.busy.set(true);
     this.error.set(null);
     try {
-      const user = await this.auth.login(credentials);
+      const user = await signIn();
       await this.theme.set(user.theme);
       await this.router.navigateByUrl('/tabs/aujourdhui', { replaceUrl: true });
     } catch (error) {
-      this.error.set(errorMessage(error));
+      if (!(error instanceof SocialCancelledError)) this.error.set(errorMessage(error));
     } finally {
       this.busy.set(false);
     }

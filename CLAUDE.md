@@ -132,6 +132,7 @@ Les dates sont calculées dans le **fuseau de l'utilisateur, côté client** : l
 
 ```
 POST   /auth/register | /auth/login | /auth/refresh | /auth/logout
+POST   /auth/social   { provider: 'google'|'apple', idToken, ...profil }  # V2, voir docs/connexion-sociale.md
 GET    /me    PATCH /me    DELETE /me      # DELETE supprime aussi goals, days, reviews
 
 GET    /goals?horizon=day&periodKey=2027-01-15   (ou ?parentId=…)

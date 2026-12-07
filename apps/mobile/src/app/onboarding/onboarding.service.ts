@@ -1,16 +1,21 @@
 import { inject, Injectable, signal } from '@angular/core';
 import {
+  type AuthProvider,
   type CompanionId,
   DEFAULT_REMINDERS,
   periodKeyFor,
   type ReminderSettings,
 } from '@telos/shared';
-import { type Credentials, AuthService } from '../core/auth.service';
+import { type Credentials, AuthService, type RegisterPayload } from '../core/auth.service';
 import { Clock } from '../core/clock';
 import { GoalsApi } from '../core/goals.api';
 import { ThemeService } from '../core/theme.service';
 
 export const ONBOARDING_STEPS = 5;
+
+export interface FinishResult {
+  goalFailed: boolean;
+}
 
 const REMINDERS_OFF: ReminderSettings = { dayAt: null, eveningAt: null, monthEnabled: false };
 
@@ -48,9 +53,27 @@ export class OnboardingService {
    * Crée le compte avec les choix de l'onboarding, puis le premier objectif.
    * Si l'objectif échoue (réseau), le compte reste créé : on ne bloque pas l'utilisateur.
    */
-  async finish(credentials: Credentials & { name?: string }): Promise<{ goalCreated: boolean }> {
-    await this.auth.register({
-      ...credentials,
+  finish(credentials: Credentials & { name?: string }): Promise<FinishResult> {
+    return this.complete(async (profile) => {
+      await this.auth.register({ ...credentials, ...profile });
+      return true;
+    });
+  }
+
+  /**
+   * Même chose avec Google ou Apple. Si le compte existait déjà, ses réglages
+   * sont gardés et le premier objectif n'est pas ajouté.
+   */
+  finishWith(provider: AuthProvider, idToken: string): Promise<FinishResult> {
+    return this.complete(async (profile) => {
+      return (await this.auth.social(provider, idToken, profile)).created;
+    });
+  }
+
+  private async complete(
+    signUp: (profile: Omit<RegisterPayload, keyof Credentials>) => Promise<boolean>,
+  ): Promise<FinishResult> {
+    const created = await signUp({
       companion: this.companion(),
       theme: this.theme.preference(),
       reminders: this.remindersEnabled() ? { ...DEFAULT_REMINDERS } : REMINDERS_OFF,
@@ -58,7 +81,7 @@ export class OnboardingService {
     });
     const title = this.firstGoal().trim();
     let goalCreated = false;
-    if (title) {
+    if (title && created) {
       try {
         await this.goals.create({ title, horizon: 'year', periodKey: this.currentYear() });
         goalCreated = true;
@@ -67,7 +90,8 @@ export class OnboardingService {
       }
     }
     this.reset();
-    return { goalCreated };
+    // Objectif voulu mais pas enregistré : l'app prévient sur l'écran Aujourd'hui.
+    return { goalFailed: !!title && created && !goalCreated };
   }
 
   reset(): void {

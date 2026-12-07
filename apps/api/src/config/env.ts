@@ -12,7 +12,19 @@ export interface Env {
   CORS_ORIGINS: string[];
   /** Requêtes autorisées par minute et par IP sur /auth (connexion, inscription). */
   AUTH_RATE_LIMIT: number;
+  /** Client IDs Google acceptés comme audience du jeton (web, iOS, Android). Vide : connexion Google désactivée. */
+  GOOGLE_CLIENT_IDS: string[];
+  /** Identifiants Apple acceptés (bundle iOS, Services ID web). Vide : Sign in with Apple désactivé. */
+  APPLE_CLIENT_IDS: string[];
 }
+
+const list = (raw: unknown): string[] =>
+  typeof raw === 'string'
+    ? raw
+        .split(',')
+        .map((v) => v.trim())
+        .filter(Boolean)
+    : [];
 
 const DEFAULT_CORS = [
   'capacitor://localhost',
@@ -58,5 +70,7 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     REFRESH_TOKEN_TTL_DAYS: int(raw.REFRESH_TOKEN_TTL_DAYS, 'REFRESH_TOKEN_TTL_DAYS', 30),
     CORS_ORIGINS: cors,
     AUTH_RATE_LIMIT: int(raw.AUTH_RATE_LIMIT, 'AUTH_RATE_LIMIT', 10),
+    GOOGLE_CLIENT_IDS: list(raw.GOOGLE_CLIENT_IDS),
+    APPLE_CLIENT_IDS: list(raw.APPLE_CLIENT_IDS),
   };
 }
