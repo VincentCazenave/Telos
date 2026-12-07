@@ -4,6 +4,11 @@ import { authGuard, guestGuard } from './core/auth.guard';
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'tabs/aujourdhui' },
   {
+    path: 'bienvenue',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./onboarding/onboarding.page').then((m) => m.OnboardingPage),
+  },
+  {
     path: 'connexion',
     canActivate: [guestGuard],
     loadComponent: () => import('./auth/login.page').then((m) => m.LoginPage),
