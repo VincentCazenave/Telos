@@ -1,0 +1,45 @@
+{
+  "name": "@telos/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "App mobile Telos (Ionic + Angular + Capacitor)",
+  "scripts": {
+    "start": "ng serve --port 8100",
+    "build": "ng build",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
+    "test": "jest",
+    "cap:sync": "ng build && cap sync",
+    "cap:android": "ng build && cap sync android && cap open android",
+    "cap:ios": "ng build && cap sync ios && cap open ios"
+  },
+  "devDependencies": {
+    "@angular/build": "~22.3.0",
+    "@angular/cli": "~22.3.0",
+    "@angular/compiler-cli": "~22.3.2",
+    "@capacitor/cli": "^9.1.1",
+    "jest-environment-jsdom": "^30.5.2",
+    "jest-preset-angular": "^17.0.3",
+    "jsdom": "^31.0.1"
+  },
+  "dependencies": {
+    "@angular/animations": "~22.3.2",
+    "@angular/common": "~22.3.2",
+    "@angular/compiler": "~22.3.2",
+    "@angular/core": "~22.3.2",
+    "@angular/forms": "~22.3.2",
+    "@angular/platform-browser": "~22.3.2",
+    "@angular/router": "~22.3.2",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/preferences": "^9.0.2",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
+    "@fontsource-variable/inter": "^5.3.1",
+    "@ionic/angular": "^9.0.15",
+    "@telos/shared": "^0.1.0",
+    "capacitor-secure-storage-plugin": "^0.15.0",
+    "ionicons": "^8.1.1",
+    "rxjs": "^7.8.2",
+    "tslib": "^2.9.1",
+    "zone.js": "^0.16.3"
+  }
+}

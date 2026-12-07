@@ -1,0 +1,108 @@
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { IonContent } from '@ionic/angular';
+import { COMPANIONS } from '@telos/shared';
+import { CompanionComponent } from '../companions/companion.component';
+import { errorMessage } from '../core/api-error';
+import { AuthService, type Credentials } from '../core/auth.service';
+import { ThemeService } from '../core/theme.service';
+import { FR } from '../i18n/fr';
+import { CredentialsFormComponent } from './credentials-form.component';
+
+@Component({
+  selector: 'telos-login',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [IonContent, RouterLink, CompanionComponent, CredentialsFormComponent],
+  template: `
+    <ion-content>
+      <main class="wrap">
+        <header class="hero">
+          <div class="crew" aria-hidden="true">
+            @for (c of companions; track c) {
+              <telos-companion [companion]="c" [size]="56" still decorative />
+            }
+          </div>
+          <h1 class="telos-display brand">{{ appName }}</h1>
+          <p class="telos-caption">{{ t.tagline }}</p>
+        </header>
+
+        <h2 class="title">{{ t.loginTitle }}</h2>
+        <telos-credentials-form
+          [submitLabel]="t.login"
+          [busy]="busy()"
+          [error]="error()"
+          (submitted)="login($event)"
+        />
+
+        <p class="start">
+          {{ t.newHere }} <a routerLink="/bienvenue">{{ t.start }}</a>
+        </p>
+      </main>
+    </ion-content>
+  `,
+  styles: `
+    .wrap {
+      display: flex;
+      flex-direction: column;
+      gap: var(--telos-gap);
+      max-width: 420px;
+      margin: 0 auto;
+      padding-top: calc(env(safe-area-inset-top) + 8vh);
+    }
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+    .crew {
+      display: flex;
+      gap: 4px;
+    }
+    .brand {
+      font-size: 40px;
+      margin: 4px 0 0;
+    }
+    .title {
+      font-size: 20px;
+      margin: 8px 0 0;
+    }
+    .start {
+      text-align: center;
+      color: var(--telos-text-muted);
+    }
+    a {
+      color: var(--telos-primary);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  `,
+})
+export class LoginPage {
+  private readonly auth = inject(AuthService);
+  private readonly theme = inject(ThemeService);
+  private readonly router = inject(Router);
+
+  protected readonly t = FR.auth;
+  protected readonly appName = FR.app.name;
+  protected readonly companions = COMPANIONS;
+  protected readonly busy = signal(false);
+  protected readonly error = signal<string | null>(null);
+
+  protected async login(credentials: Credentials): Promise<void> {
+    this.busy.set(true);
+    this.error.set(null);
+    try {
+      const user = await this.auth.login(credentials);
+      await this.theme.set(user.theme);
+      await this.router.navigateByUrl('/tabs/aujourdhui', { replaceUrl: true });
+    } catch (error) {
+      this.error.set(errorMessage(error));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+}

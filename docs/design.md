@@ -4,7 +4,7 @@ Une seule DA, deux thèmes : **clair** (base « Pousse », avec la chaleur de «
 
 Maquettes de référence : https://claude.ai/artifact/VUBaoTVjaKVPLfqsrxaj5N (page « Écrans V1 » pour les 16 écrans).
 
-Ces valeurs deviendront les variables CSS du thème Ionic au lot 4. Aucun composant ne doit utiliser de couleur en dur.
+Ces valeurs sont les variables CSS du thème Ionic (`apps/mobile/src/theme/variables.scss`, préfixe `--telos-`). Aucun composant ne doit utiliser de couleur en dur.
 
 ## Couleurs
 
@@ -19,11 +19,11 @@ Ces valeurs deviendront les variables CSS du thème Ionic au lot 4. Aucun compos
 | Bordures                          | `#DDD6C4` | `#34305E` |                                      |
 | Piste des barres / cases vides    | `#E7E1D2` | `#2A2650` |                                      |
 | Fond doux (pastilles, sélection)  | `#E9F1EA` | `#2C2858` |                                      |
-| Danger (suppression du compte)    | `#A3341A` | à définir | 6,1:1 sur le fond                    |
+| Danger (suppression du compte)    | `#A3341A` | `#FF8A70` | 6,1:1 / 7,9:1 sur le fond            |
 
 ## Humeurs
 
-Les cinq couleurs diffèrent aussi en clarté, et ne sont jamais seules : chaque humeur est montrée avec l'état du compagnon et son libellé.
+Les cinq couleurs diffèrent aussi en clarté, et ne sont jamais seules : chaque humeur est montrée avec l'état du compagnon et son libellé. Le texte posé sur une couleur d'humeur utilise `--telos-on-mood-N` (blanc ou encre, contraste ≥ 4,5:1) ; le vert « Super » clair a été foncé à `#367F56` pour porter du texte blanc.
 
 | Humeur | Libellé  | Clair     | Sombre    |
 | ------ | -------- | --------- | --------- |
@@ -31,7 +31,7 @@ Les cinq couleurs diffèrent aussi en clarté, et ne sont jamais seules : chaque
 | 2      | Bof      | `#A8957F` | `#8FA4EE` |
 | 3      | Neutre   | `#E6DCC5` | `#A9A3BF` |
 | 4      | Bien     | `#9CCB8A` | `#F6D58A` |
-| 5      | Super    | `#3E8E5C` | `#F59A62` |
+| 5      | Super    | `#367F56` | `#F59A62` |
 
 ## Typographie
 
@@ -68,4 +68,6 @@ La silhouette change, pas seulement le visage :
 | 4 · Bien     | légèrement étiré               | sourire                          |            |
 | 5 · Super    | étiré (≈ 93 % × 110 %), penché | grand sourire                    | étincelles |
 
-Animations prévues en code (CSS / Web Animations) : respiration au repos, sautillement quand on coche, tassement les jours durs, clignement des yeux. Rive est envisageable en V2.
+Animations en CSS dans `<telos-companion>` (`apps/mobile/src/app/companions/`) : respiration au repos (plus lente les jours durs), clignement des yeux, lueur de Tico et Lumi, larme qui coule, étincelles, et sautillement via `cheer()` quand on coche. Toutes s'arrêtent si le téléphone demande de réduire les animations. Rive est envisageable en V2.
+
+Les répliques de chaque compagnon sont dans `companions/texts/<id>.ts` (onboarding, Aujourd'hui, soirée, notifications).

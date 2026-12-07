@@ -1,5 +1,12 @@
 import { correlationsAvailability } from './correlations';
-import { isCompanionId, isHorizon, isMood, MOOD_LABELS, PARENT_HORIZON } from './enums';
+import {
+  isCompanionId,
+  isHorizon,
+  isMood,
+  isThemePreference,
+  MOOD_LABELS,
+  PARENT_HORIZON,
+} from './enums';
 import { dailyGoalsStatus, LIMITS } from './limits';
 
 describe('dailyGoalsStatus', () => {
@@ -46,6 +53,9 @@ describe('enums', () => {
     expect(isMood(5)).toBe(true);
     expect(isCompanionId('tico')).toBe(true);
     expect(isCompanionId('pic')).toBe(false);
+    expect(isThemePreference('dark')).toBe(true);
+    expect(isThemePreference('bleu')).toBe(false);
+    expect(isThemePreference(null)).toBe(false);
   });
 
   it('a un libellé par humeur', () => {

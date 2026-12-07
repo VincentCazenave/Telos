@@ -1,0 +1,143 @@
+<ion-content>
+  <main class="wrap">
+    <nav class="top">
+      @if (flow.step() > 1) {
+        <ion-button fill="clear" size="small" (click)="flow.back()">
+          <ion-icon slot="start" name="chevron-back-outline" aria-hidden="true" />
+          {{ t.back }}
+        </ion-button>
+      }
+      <div class="steps" role="img" [attr.aria-label]="t.stepLabel(flow.step(), total)">
+        @for (n of stepsArray; track n) {
+          <span [class.on]="n <= flow.step()"></span>
+        }
+      </div>
+    </nav>
+
+    @switch (flow.step()) {
+      @case (1) {
+        <h1 class="telos-screen-title">{{ t.chooseTitle }}</h1>
+        <p class="telos-caption">{{ t.chooseHint }}</p>
+        <section class="hero">
+          <telos-companion [companion]="flow.companion()" [mood]="4" [size]="160" />
+          <h2 class="name">{{ current().name }}</h2>
+          <p class="trait" [style.color]="accent()">
+            {{ current().nature }} · {{ current().trait }}
+          </p>
+          <p class="pitch">« {{ current().texts.pitch }} »</p>
+        </section>
+        <div class="picker" role="group" [attr.aria-label]="t.chooseTitle">
+          @for (id of companions; track id) {
+            <button
+              type="button"
+              class="pick"
+              [class.selected]="flow.companion() === id"
+              [style.border-color]="
+                flow.companion() === id ? 'var(' + info[id].accentVar + ')' : null
+              "
+              [attr.aria-pressed]="flow.companion() === id"
+              [attr.aria-label]="t.choose(info[id].name)"
+              (click)="pick(id)"
+            >
+              <telos-companion [companion]="id" [size]="48" still decorative />
+              <span>{{ info[id].name }}</span>
+            </button>
+          }
+        </div>
+        <ion-button expand="block" (click)="flow.next()">{{
+          t.chooseCta(current().name)
+        }}</ion-button>
+      }
+      @case (2) {
+        <section class="hero small">
+          <telos-companion [companion]="flow.companion()" [mood]="4" [size]="120" />
+        </section>
+        <p class="bubble">{{ current().texts.intro }}</p>
+        <ul class="horizons">
+          @for (h of t.horizons; track h.letter) {
+            <li>
+              <span class="letter" aria-hidden="true">{{ h.letter }}</span>
+              <span class="text">
+                <strong>{{ h.title }}</strong>
+                <span class="telos-caption">{{ h.hint }}</span>
+              </span>
+            </li>
+          }
+        </ul>
+        <p class="telos-caption">{{ t.evening }}</p>
+        <span class="grow"></span>
+        <ion-button expand="block" (click)="flow.next()">{{ t.next }}</ion-button>
+      }
+      @case (3) {
+        <h1 class="telos-screen-title">{{ t.goalTitle(flow.currentYear()) }}</h1>
+        <telos-speech-bubble [companion]="flow.companion()" [text]="current().texts.firstGoal" />
+        <ion-input
+          class="field"
+          labelPlacement="stacked"
+          [label]="t.goalLabel"
+          [maxlength]="goalMax"
+          [counter]="true"
+          [ngModel]="flow.firstGoal()"
+          (ngModelChange)="flow.firstGoal.set($event ?? '')"
+        />
+        <div class="ideas">
+          <p class="telos-caption">{{ t.goalIdeas }}</p>
+          <div class="chips">
+            @for (idea of t.ideas; track idea) {
+              <button type="button" class="chip" (click)="useIdea(idea)">{{ idea }}</button>
+            }
+          </div>
+        </div>
+        <span class="grow"></span>
+        <ion-button expand="block" [disabled]="!flow.firstGoal().trim()" (click)="flow.next()">
+          {{ t.goalCta }}
+        </ion-button>
+        <ion-button expand="block" fill="clear" (click)="skipGoal()">{{ t.later }}</ion-button>
+      }
+      @case (4) {
+        <h1 class="telos-screen-title">{{ t.remindersTitle }}</h1>
+        <telos-speech-bubble
+          [companion]="flow.companion()"
+          [text]="current().texts.reminders"
+          [mood]="4"
+        />
+        <ul class="reminders telos-card">
+          <li>{{ t.reminderDay }}</li>
+          <li>{{ t.reminderEvening }}</li>
+          <li class="telos-caption">{{ t.reminderMonth }}</li>
+        </ul>
+        @if (permissionDenied()) {
+          <ion-note role="alert">{{ t.remindersDenied }}</ion-note>
+        }
+        <span class="grow"></span>
+        @if (permissionDenied()) {
+          <ion-button expand="block" (click)="flow.next()">{{ t.next }}</ion-button>
+        } @else {
+          <ion-button expand="block" (click)="enableReminders()">{{ t.remindersCta }}</ion-button>
+          <ion-button expand="block" fill="clear" (click)="skipReminders()">{{
+            t.remindersSkip
+          }}</ion-button>
+        }
+      }
+      @case (5) {
+        <h1 class="telos-screen-title">{{ t.accountTitle }}</h1>
+        <telos-speech-bubble
+          [companion]="flow.companion()"
+          [text]="current().texts.account"
+          [mood]="5"
+        />
+        <telos-credentials-form
+          mode="register"
+          [submitLabel]="t.accountCta"
+          [busy]="busy()"
+          [error]="error()"
+          (submitted)="createAccount($event)"
+        />
+        <a class="have-account" routerLink="/connexion">{{ t.haveAccount }}</a>
+      }
+    }
+    @if (flow.step() === 1) {
+      <a class="have-account" routerLink="/connexion">{{ t.haveAccount }}</a>
+    }
+  </main>
+</ion-content>

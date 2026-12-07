@@ -1,0 +1,127 @@
+<ion-content class="telos-page">
+  <h1 class="telos-screen-title">{{ t.title }}</h1>
+  @if (error()) {
+    <ion-note class="block" color="danger" role="alert">{{ error() }}</ion-note>
+  }
+
+  <section class="telos-card block">
+    <div class="companion">
+      <telos-companion [companion]="companion().id" [mood]="4" [size]="56" decorative />
+      <div class="grow">
+        <h2 class="card-title">{{ t.companion }} : {{ companion().name }}</h2>
+        <p class="telos-caption">{{ companion().nature }} · {{ companion().trait }}</p>
+      </div>
+      <button
+        type="button"
+        class="link"
+        [attr.aria-expanded]="picking()"
+        (click)="picking.set(!picking())"
+      >
+        {{ t.change }}
+      </button>
+    </div>
+    @if (picking()) {
+      <div class="picker" role="group" [attr.aria-label]="t.companion">
+        @for (id of companions; track id) {
+          <button
+            type="button"
+            class="pick"
+            [class.selected]="companion().id === id"
+            [attr.aria-pressed]="companion().id === id"
+            (click)="pickCompanion(id)"
+          >
+            <telos-companion [companion]="id" [size]="44" still decorative />
+            <span>{{ info[id].name }}</span>
+          </button>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="telos-card block stack">
+    <ion-input
+      class="field"
+      labelPlacement="stacked"
+      autocomplete="given-name"
+      [label]="t.name"
+      [placeholder]="t.namePlaceholder"
+      [maxlength]="60"
+      [ngModel]="name()"
+      (ngModelChange)="name.set($event ?? '')"
+      (ionBlur)="saveName()"
+    />
+    <div>
+      <h2 id="theme-label" class="card-title">{{ t.theme }}</h2>
+      <ion-segment
+        aria-labelledby="theme-label"
+        [value]="theme.preference()"
+        (ionChange)="setTheme($event.detail.value)"
+      >
+        @for (pref of themes; track pref) {
+          <ion-segment-button [value]="pref">
+            <ion-label>{{ t.themes[pref] }}</ion-label>
+          </ion-segment-button>
+        }
+      </ion-segment>
+    </div>
+  </section>
+
+  <section class="telos-card block stack">
+    <h2 class="card-title">{{ t.reminders }}</h2>
+    @if (notificationsBlocked()) {
+      <ion-note role="status">{{ t.remindersOff }}</ion-note>
+      <ion-button fill="outline" size="small" (click)="allowNotifications()">
+        {{ t.allowNotifications }}
+      </ion-button>
+    }
+    <div class="reminder">
+      <ion-toggle
+        [checked]="reminders().dayAt !== null"
+        (ionChange)="toggleReminder('dayAt', $event.detail.checked)"
+        >{{ t.dayReminder }}</ion-toggle
+      >
+      @if (reminders().dayAt; as at) {
+        <ion-input
+          class="time"
+          type="time"
+          [attr.aria-label]="t.dayReminder"
+          [value]="at"
+          (ionChange)="setTime('dayAt', $any($event.detail.value))"
+        />
+      }
+    </div>
+    <div class="reminder">
+      <ion-toggle
+        [checked]="reminders().eveningAt !== null"
+        (ionChange)="toggleReminder('eveningAt', $event.detail.checked)"
+        >{{ t.eveningReminder }}</ion-toggle
+      >
+      @if (reminders().eveningAt; as at) {
+        <ion-input
+          class="time"
+          type="time"
+          [attr.aria-label]="t.eveningReminder"
+          [value]="at"
+          (ionChange)="setTime('eveningAt', $any($event.detail.value))"
+        />
+      }
+    </div>
+    <div class="reminder column">
+      <ion-toggle
+        [checked]="reminders().monthEnabled"
+        (ionChange)="toggleMonth($event.detail.checked)"
+        >{{ t.monthReminder }}</ion-toggle
+      >
+      <p class="telos-caption">{{ t.monthHint }}</p>
+    </div>
+  </section>
+
+  <section class="telos-card block stack">
+    <h2 class="card-title">{{ t.account }}</h2>
+    <p class="telos-caption">{{ user()?.email }}</p>
+    <ion-button expand="block" fill="outline" (click)="logout()">{{ logoutLabel }}</ion-button>
+    <ion-button expand="block" fill="clear" color="danger" (click)="deleteAccount()">
+      {{ t.deleteAccount }}
+    </ion-button>
+  </section>
+</ion-content>

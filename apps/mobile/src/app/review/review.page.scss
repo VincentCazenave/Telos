@@ -1,0 +1,70 @@
+ion-toolbar {
+  --background: var(--telos-bg);
+}
+
+ion-back-button {
+  --color: var(--telos-primary);
+}
+
+.telos-caption {
+  margin: 4px 0 0;
+}
+
+.block {
+  display: block;
+  margin-top: var(--telos-gap);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.side-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 17px;
+}
+
+.sign {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--telos-soft);
+  color: var(--telos-primary);
+  font-weight: 700;
+}
+
+.minus .sign {
+  background: var(--telos-track);
+  color: var(--telos-text);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.field {
+  flex: 1;
+  --background: var(--telos-bg);
+  --padding-start: 12px;
+  min-height: 48px;
+  border: 1px solid var(--telos-border);
+  border-radius: var(--telos-radius-control);
+}
+
+ion-button[fill='clear'] {
+  --color: var(--telos-primary);
+}
+
+.save {
+  margin-bottom: 32px;
+}

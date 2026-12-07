@@ -1,0 +1,50 @@
+.sheet {
+  --padding-top: 10px;
+  --padding-bottom: calc(env(safe-area-inset-bottom) + 20px);
+}
+
+.sheet::part(scroll) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--telos-gap);
+}
+
+.handle {
+  align-self: center;
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--telos-border);
+  margin: 0 auto;
+}
+
+.heading {
+  font-size: 24px;
+  margin: 0;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--telos-text-muted);
+}
+
+.field {
+  --background: var(--telos-surface);
+  --padding-start: 14px;
+  --padding-end: 14px;
+  min-height: 56px;
+  border: 1px solid var(--telos-border);
+  border-radius: var(--telos-radius-control);
+}
+
+.secondary {
+  display: flex;
+  justify-content: space-between;
+}

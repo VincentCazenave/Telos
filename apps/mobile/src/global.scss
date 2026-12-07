@@ -1,0 +1,76 @@
+/* Styles de base d'Ionic et polices embarquées : voir angular.json (styles). */
+
+body {
+  font-family: var(--telos-font-body);
+}
+
+h1,
+h2,
+h3,
+.telos-display {
+  font-family: var(--telos-font-display);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.telos-screen-title {
+  font-size: 28px;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.telos-caption {
+  font-size: 13px;
+  color: var(--telos-text-muted);
+}
+
+.telos-card {
+  background: var(--telos-surface);
+  border: 1px solid var(--telos-border);
+  border-radius: var(--telos-radius-card);
+  padding: 16px;
+}
+
+ion-button {
+  --border-radius: var(--telos-radius-control);
+  min-height: 44px;
+  text-transform: none;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Écrans d'onglet sans barre de titre : le grand titre suffit. */
+.telos-page {
+  --padding-top: calc(env(safe-area-inset-top) + 24px);
+}
+
+ion-content {
+  --padding-start: var(--telos-screen-margin);
+  --padding-end: var(--telos-screen-margin);
+}
+
+/* Respect du réglage système « réduire les animations ». */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Bottom sheets : coins arrondis en haut. */
+ion-modal.telos-sheet {
+  --border-radius: var(--telos-radius-sheet);
+  --background: var(--telos-bg);
+}
+
+ion-modal.telos-sheet::part(content) {
+  border-radius: var(--telos-radius-sheet) var(--telos-radius-sheet) 0 0;
+}
+
+ion-note:not([color]) {
+  color: var(--telos-text-muted);
+  font-size: 14px;
+}

@@ -42,3 +42,7 @@ export function isMood(value: unknown): value is Mood {
 export function isCompanionId(value: unknown): value is CompanionId {
   return typeof value === 'string' && (COMPANIONS as readonly string[]).includes(value);
 }
+
+export function isThemePreference(value: unknown): value is ThemePreference {
+  return typeof value === 'string' && (THEME_PREFERENCES as readonly string[]).includes(value);
+}

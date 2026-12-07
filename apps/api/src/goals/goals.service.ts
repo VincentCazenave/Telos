@@ -1,0 +1,146 @@
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import {
+  type Horizon,
+  isValidPeriodKey,
+  LIMITS,
+  PARENT_HORIZON,
+  parentPeriodKey,
+  type Progress,
+  progressOf,
+} from '@telos/shared';
+import { type Model, Types } from 'mongoose';
+import { toObjectId } from '../common/object-id.js';
+import type { CreateGoalDto, ListGoalsQuery, UpdateGoalDto } from './dto/goal.dto.js';
+import { Goal, type GoalDocument } from './goal.schema.js';
+
+export const GOAL_NOT_FOUND = 'Objectif introuvable';
+export const DAILY_LIMIT_REACHED = `Tu as atteint la limite de ${LIMITS.dailyGoalsMax} objectifs pour ce jour`;
+
+@Injectable()
+export class GoalsService {
+  constructor(@InjectModel(Goal.name) private readonly goals: Model<Goal>) {}
+
+  async list(userId: string, query: ListGoalsQuery): Promise<GoalDocument[]> {
+    const filter: Record<string, unknown> = { userId };
+    if (query.parentId) filter.parentId = query.parentId;
+    if (query.horizon && query.periodKey) {
+      filter.horizon = query.horizon;
+      filter.periodKey = query.periodKey;
+    }
+    if (!query.parentId && !query.periodKey) {
+      throw new BadRequestException('Indique horizon et periodKey, ou parentId');
+    }
+    return this.goals.find(filter).sort({ order: 1, createdAt: 1 }).exec();
+  }
+
+  async findOwned(userId: string, id: string): Promise<GoalDocument> {
+    const _id = toObjectId(id);
+    const goal = _id ? await this.goals.findOne({ _id, userId }).exec() : null;
+    if (!goal) throw new NotFoundException(GOAL_NOT_FOUND);
+    return goal;
+  }
+
+  async create(userId: string, dto: CreateGoalDto): Promise<GoalDocument> {
+    if (dto.parentId) await this.assertParent(userId, dto.horizon, dto.periodKey, dto.parentId);
+    await this.assertRoom(userId, dto.horizon, dto.periodKey);
+    const last = await this.goals
+      .findOne({ userId, horizon: dto.horizon, periodKey: dto.periodKey })
+      .sort({ order: -1 })
+      .select('order')
+      .exec();
+    return this.goals.create({
+      userId: new Types.ObjectId(userId),
+      title: dto.title,
+      ...(dto.description ? { description: dto.description } : {}),
+      horizon: dto.horizon,
+      periodKey: dto.periodKey,
+      ...(dto.parentId ? { parentId: new Types.ObjectId(dto.parentId) } : {}),
+      order: last ? last.order + 1 : 0,
+    });
+  }
+
+  async update(userId: string, id: string, dto: UpdateGoalDto): Promise<GoalDocument> {
+    const goal = await this.findOwned(userId, id);
+
+    if (dto.periodKey !== undefined && dto.periodKey !== goal.periodKey) {
+      if (!isValidPeriodKey(goal.horizon, dto.periodKey)) {
+        throw new BadRequestException(['periodKey ne correspond pas à l’horizon de l’objectif']);
+      }
+      await this.assertRoom(userId, goal.horizon, dto.periodKey);
+      goal.periodKey = dto.periodKey;
+      // Le parent ne suit pas si l'objectif change de période parente.
+      if (dto.parentId === undefined && goal.parentId) {
+        const parent = await this.goals.findOne({ _id: goal.parentId, userId }).exec();
+        if (!parent || parent.periodKey !== parentPeriodKey(goal.periodKey))
+          goal.parentId = undefined;
+      }
+    }
+
+    if (dto.parentId === null) {
+      goal.parentId = undefined;
+    } else if (dto.parentId !== undefined) {
+      await this.assertParent(userId, goal.horizon, goal.periodKey, dto.parentId);
+      goal.parentId = new Types.ObjectId(dto.parentId);
+    }
+
+    if (dto.title !== undefined) goal.title = dto.title;
+    if (dto.description !== undefined) goal.description = dto.description || undefined;
+    if (dto.order !== undefined) goal.order = dto.order;
+    if (dto.done !== undefined && dto.done !== goal.done) {
+      goal.done = dto.done;
+      goal.doneAt = dto.done ? new Date() : undefined;
+    }
+    return goal.save();
+  }
+
+  /** Supprime l'objectif ; ses sous-objectifs sont conservés mais détachés. */
+  async remove(userId: string, id: string): Promise<void> {
+    const goal = await this.findOwned(userId, id);
+    await goal.deleteOne();
+    await this.goals.updateMany({ userId, parentId: goal._id }, { $unset: { parentId: 1 } }).exec();
+  }
+
+  async progress(userId: string, horizon: Horizon, periodKey: string): Promise<Progress> {
+    const goals = await this.goals
+      .find({ userId, horizon, periodKey })
+      .select('done')
+      .lean()
+      .exec();
+    return progressOf(goals);
+  }
+
+  /** Le parent doit appartenir à l'utilisateur, à l'horizon supérieur et à la période parente. */
+  private async assertParent(
+    userId: string,
+    horizon: Horizon,
+    periodKey: string,
+    parentId: string,
+  ): Promise<void> {
+    const expectedHorizon = PARENT_HORIZON[horizon];
+    if (!expectedHorizon) {
+      throw new BadRequestException(['Un objectif annuel ne peut pas avoir de parent']);
+    }
+    const parent = await this.goals.findOne({ _id: parentId, userId }).exec();
+    if (!parent) throw new NotFoundException('Objectif parent introuvable');
+    if (parent.horizon !== expectedHorizon || parent.periodKey !== parentPeriodKey(periodKey)) {
+      throw new BadRequestException([
+        horizon === 'day'
+          ? 'Un objectif du jour se rattache à un objectif du même mois'
+          : 'Un objectif du mois se rattache à un objectif de la même année',
+      ]);
+    }
+  }
+
+  /** Plafond technique d'objectifs par jour (le compagnon prévient dès 5, côté app). */
+  private async assertRoom(userId: string, horizon: Horizon, periodKey: string): Promise<void> {
+    if (horizon !== 'day') return;
+    const count = await this.goals.countDocuments({ userId, horizon, periodKey }).exec();
+    if (count >= LIMITS.dailyGoalsMax) throw new UnprocessableEntityException(DAILY_LIMIT_REACHED);
+  }
+}

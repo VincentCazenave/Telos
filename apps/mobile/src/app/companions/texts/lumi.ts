@@ -1,0 +1,25 @@
+import type { CompanionTexts } from '../companion-texts';
+
+/** Lumi : une luciole, curieuse, joueuse. */
+export const LUMI: CompanionTexts = {
+  pitch: 'Je brille plus fort quand tu me racontes ta journée. 30 s ?',
+  intro:
+    "Coucou, moi c'est Lumi ! Ici, chaque petite lumière compte : tes journées éclairent ton mois, et tes mois ton année.",
+  firstGoal: 'Allume une seule grande lumière pour cette année. Je t’aiderai à la faire briller.',
+  reminders: 'Je viendrai clignoter à 18 h pour tes objectifs, et à 21 h pour ta soirée !',
+  account: 'Crée ton compte, et je garde toutes tes lumières allumées.',
+  firstDay: 'Tout est encore éteint ici… Ajoute un objectif pour allumer la journée !',
+  greeting: 'Je brille plus fort à chaque objectif coché. On en allume un ?',
+  tooManyGoals:
+    'Ça clignote de partout ! Trop d’objectifs peut être contre-productif. On en garde moins ?',
+  allDone: 'Tout brille ! Tous tes objectifs du jour sont faits.',
+  eveningPrompt: 'Je brille plus fort quand tu me racontes ta journée.',
+  notifications: {
+    day: {
+      title: 'Lumi',
+      body: 'Je brille plus fort à chaque objectif coché. On regarde ta journée ?',
+    },
+    evening: { title: 'Lumi', body: 'Je brille plus fort quand tu me racontes ta journée. 30 s ?' },
+    month: { title: 'Lumi', body: 'Le mois s’éteint doucement. On allume le bilan ?' },
+  },
+};

@@ -70,7 +70,7 @@ Si une demande sort de ce périmètre, le signaler avant de coder.
 | Auth            | JWT (access token court + refresh token), mots de passe hashés (argon2)                                                               |
 | Validation      | DTO NestJS + class-validator                                                                                                          |
 | Types partagés  | Package `@telos/shared` (`packages/shared`)                                                                                           |
-| Tests           | Jest (shared, API, services front)                                                                                                    |
+| Tests           | Jest (shared, services front), Vitest + SWC (API : NestJS 12 est en ESM), e2e sur MongoDB en mémoire                                  |
 | CI              | GitHub Actions : lint, typecheck, tests à chaque PR                                                                                   |
 
 ### Organisation du repo (npm workspaces)
@@ -143,6 +143,15 @@ PUT    /days/:date
 GET    /reviews/:month    PUT /reviews/:month
 ```
 
+Comportements précis :
+
+- Un objectif se rattache à un parent de l'horizon supérieur **et** de la période parente (jour → même mois, mois → même année). Sinon : 400.
+- Au-delà de 20 objectifs pour un jour : 422.
+- Reporter un objectif (`PATCH periodKey`) le détache de son parent s'il change de période parente.
+- Supprimer un objectif détache ses sous-objectifs, sans les supprimer.
+- `GET /reviews/:month` renvoie 404 tant que le bilan n'existe pas : l'app le préremplit.
+- `GET /days` : plage de 366 jours au plus.
+
 Règles : toutes les routes hors `/auth` sont protégées par JWT ; un utilisateur ne lit et ne modifie que **ses** données (vérifier `userId` à chaque requête) ; format d'erreur uniforme `{ statusCode, message, error }`.
 
 ---
@@ -158,7 +167,7 @@ Onglets en bas : **Aujourd'hui, Mois, Année, Profil**. Écrans : connexion, onb
 - **TypeScript strict** partout, pas de `any` sans justification.
 - **Planifier avant de coder** : pour chaque fonctionnalité, plan court (fichiers touchés, étapes), puis implémentation.
 - **Un lot = une pull request** que Vincent relit et fusionne avant le lot suivant. Commits clairs, en français.
-- Front : composants standalone, signals pour l'état, services pour les appels API, intercepteur HTTP pour le JWT et le refresh.
+- Front : composants standalone (Ionic 9 : importer depuis `@ionic/angular`), signals pour l'état, services pour les appels API, intercepteur HTTP pour le JWT et le refresh (un seul refresh à la fois : le jeton est à usage unique). Jeton d'accès en mémoire, refresh token dans le Keychain / Keystore.
 - Back : un module NestJS par domaine (`auth`, `users`, `goals`, `days`, `reviews`), config par variables d'environnement (`.env` jamais commité, `.env.example` fourni).
 - Couleurs, typos, espacements : **variables CSS du thème Ionic** (jeu clair + jeu sombre), jamais de couleur en dur dans un composant.
 - Textes de l'interface en **français**, centralisés (et un fichier de textes par compagnon) pour une traduction future.
@@ -179,6 +188,8 @@ Onglets en bas : **Aujourd'hui, Mois, Année, Profil**. Écrans : connexion, onb
 ---
 
 ## 8. À prévoir
+
+Déploiement : [`docs/deploiement.md`](docs/deploiement.md). Sortie sur les stores : [`docs/sortie.md`](docs/sortie.md).
 
 - Compte **Apple Developer** (99 $/an) et **Google Play Console** (25 $) avant le lot 8.
 - Builds iOS : un Mac avec Xcode, ou un service de build cloud (runners macOS GitHub Actions, Codemagic, Appflow).
