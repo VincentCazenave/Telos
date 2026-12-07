@@ -13,6 +13,11 @@ export const LIMITS = {
   dailyGoalsWarningThreshold: 5,
   /** Jours d'historique d'humeur avant de débloquer les corrélations (V2). */
   correlationMinDays: 60,
+  /** Saisie vocale : taille maximale de l'enregistrement (octets) et durée (secondes). */
+  voiceMaxBytes: 10 * 1024 * 1024,
+  voiceMaxSeconds: 180,
+  /** Objectifs pour demain qu'un récit vocal peut proposer. */
+  voiceTomorrowMax: 5,
 } as const;
 
 export type DailyGoalsStatus = 'ok' | 'warning' | 'full';

@@ -105,3 +105,25 @@ export interface YearData {
   days: DayEntry[];
   reviews: MonthReview[];
 }
+
+/**
+ * POST /voice/evening : ce que l'IA a compris du récit vocal du soir.
+ * C'est une proposition : l'app la montre, l'utilisateur corrige puis enregistre.
+ */
+export interface VoiceEveningProposal {
+  /** Texte transcrit (l'audio n'est jamais conservé). */
+  transcript: string;
+  /** Humeur devinée, ou null si le récit ne permet pas de la deviner. */
+  mood: Mood | null;
+  /** Résumé court de la journée, pour la note du soir. */
+  note: string | null;
+  /** Objectifs du jour (parmi ceux envoyés) que le récit dit faits. */
+  doneGoalIds: Id[];
+  /** Objectifs évoqués pour demain, à créer. */
+  tomorrowGoals: string[];
+}
+
+/** GET /voice/status : la saisie vocale est-elle configurée sur le serveur ? */
+export interface VoiceStatus {
+  enabled: boolean;
+}

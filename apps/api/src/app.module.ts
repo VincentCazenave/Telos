@@ -11,6 +11,7 @@ import { HealthController } from './health/health.controller.js';
 import { PushModule } from './push/push.module.js';
 import { ReviewsModule } from './reviews/reviews.module.js';
 import { UsersModule } from './users/users.module.js';
+import { VoiceModule } from './voice/voice.module.js';
 import { WrapModule } from './wrap/wrap.module.js';
 
 @Module({
@@ -32,6 +33,7 @@ import { WrapModule } from './wrap/wrap.module.js';
     ReviewsModule,
     WrapModule,
     PushModule,
+    VoiceModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

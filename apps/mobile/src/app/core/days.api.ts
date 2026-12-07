@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { DayEntry, Mood } from '@telos/shared';
+import type { DayEntry, DayEntrySource, Mood } from '@telos/shared';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from './api';
 
@@ -19,9 +19,18 @@ export class DaysApi {
     return (await this.range(date, date))[0] ?? null;
   }
 
-  put(date: string, mood: Mood, note?: string): Promise<DayEntry> {
+  put(
+    date: string,
+    mood: Mood,
+    note?: string,
+    source: DayEntrySource = 'manual',
+  ): Promise<DayEntry> {
     return firstValueFrom(
-      this.http.put<DayEntry>(`${this.api}/days/${date}`, { mood, ...(note ? { note } : {}) }),
+      this.http.put<DayEntry>(`${this.api}/days/${date}`, {
+        mood,
+        source,
+        ...(note ? { note } : {}),
+      }),
     );
   }
 }
