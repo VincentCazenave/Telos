@@ -68,4 +68,6 @@ La silhouette change, pas seulement le visage :
 | 4 · Bien     | légèrement étiré               | sourire                          |            |
 | 5 · Super    | étiré (≈ 93 % × 110 %), penché | grand sourire                    | étincelles |
 
-Animations prévues en code (CSS / Web Animations) : respiration au repos, sautillement quand on coche, tassement les jours durs, clignement des yeux. Rive est envisageable en V2.
+Animations en CSS dans `<telos-companion>` (`apps/mobile/src/app/companions/`) : respiration au repos (plus lente les jours durs), clignement des yeux, lueur de Tico et Lumi, larme qui coule, étincelles, et sautillement via `cheer()` quand on coche. Toutes s'arrêtent si le téléphone demande de réduire les animations. Rive est envisageable en V2.
+
+Les répliques de chaque compagnon sont dans `companions/texts/<id>.ts` (onboarding, Aujourd'hui, soirée, notifications).
