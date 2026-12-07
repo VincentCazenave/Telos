@@ -20,6 +20,7 @@ import { Today } from '../../core/today';
 import { EveningSheet } from '../../evening/evening-sheet.service';
 import { GoalItemComponent } from '../../goals/goal-item.component';
 import { GoalSheet } from '../../goals/goal-sheet.service';
+import { CorrelationsService } from '../../insights/correlations.service';
 import { FR } from '../../i18n/fr';
 import { AddButtonComponent } from '../../ui/add-button.component';
 import { ProgressBarComponent } from '../../ui/progress-bar.component';
@@ -47,6 +48,7 @@ export class TodayPage {
   private readonly sheet = inject(GoalSheet);
   private readonly evening = inject(EveningSheet);
   private readonly today = inject(Today);
+  private readonly correlations = inject(CorrelationsService);
   private readonly avatar = viewChild(CompanionComponent);
 
   protected readonly t = FR.goals;
@@ -181,6 +183,7 @@ export class TodayPage {
       this.entry.set(entry);
       this.tomorrowCount.set(tomorrow.length);
       this.error.set(null);
+      void this.correlations.checkUnlock();
     } catch (error) {
       this.error.set(errorMessage(error));
     } finally {

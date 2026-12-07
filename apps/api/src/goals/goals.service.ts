@@ -6,6 +6,8 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import {
+  daysBetween,
+  type DayGoalStats,
   type Horizon,
   isValidPeriodKey,
   LIMITS,
@@ -15,6 +17,7 @@ import {
   progressOf,
 } from '@telos/shared';
 import { type Model, Types } from 'mongoose';
+import { MAX_RANGE_DAYS } from '../days/days.service.js';
 import { toObjectId } from '../common/object-id.js';
 import type { CreateGoalDto, ListGoalsQuery, UpdateGoalDto } from './dto/goal.dto.js';
 import { Goal, type GoalDocument } from './goal.schema.js';
@@ -113,6 +116,35 @@ export class GoalsService {
       .lean()
       .exec();
     return progressOf(goals);
+  }
+
+  /** Objectifs du jour comptés par date (total et cochés), pour les corrélations et le wrap. */
+  async dailyStats(userId: string, from: string, to: string): Promise<DayGoalStats[]> {
+    const span = daysBetween(from, to);
+    if (span < 0) throw new BadRequestException(['from doit précéder to']);
+    if (span >= MAX_RANGE_DAYS) {
+      throw new BadRequestException([`La plage ne peut pas dépasser ${MAX_RANGE_DAYS} jours`]);
+    }
+    const rows = await this.goals
+      .aggregate<{ _id: string; total: number; done: number }>([
+        {
+          $match: {
+            userId: new Types.ObjectId(userId),
+            horizon: 'day',
+            periodKey: { $gte: from, $lte: to },
+          },
+        },
+        {
+          $group: {
+            _id: '$periodKey',
+            total: { $sum: 1 },
+            done: { $sum: { $cond: ['$done', 1, 0] } },
+          },
+        },
+        { $sort: { _id: 1 } },
+      ])
+      .exec();
+    return rows.map((r) => ({ date: r._id, total: r.total, done: r.done }));
   }
 
   /** Le parent doit appartenir à l'utilisateur, à l'horizon supérieur et à la période parente. */

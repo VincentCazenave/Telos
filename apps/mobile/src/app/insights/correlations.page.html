@@ -1,0 +1,122 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/annee" text="Année" />
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content />
+  </ion-refresher>
+
+  <h1 class="telos-screen-title">{{ t.title }}</h1>
+  <p class="telos-caption">{{ t.caption }}</p>
+
+  @if (error()) {
+    <ion-note color="danger" role="alert">{{ error() }}</ion-note>
+  }
+
+  @if (view()) {
+    @if (locked()) {
+      <section class="telos-card lock" aria-live="polite">
+        <telos-speech-bubble
+          [companion]="companion()"
+          [text]="t.lockedHint"
+          [mood]="3"
+          [size]="48"
+        />
+        <p class="lock-title">{{ t.lockedLeft(daysLeft()) }}</p>
+        <telos-progress-bar
+          [percent]="((minDays - daysLeft()) / minDays) * 100"
+          [label]="t.lockedProgress(minDays - daysLeft(), minDays)"
+        />
+        <p class="telos-caption">{{ t.lockedProgress(minDays - daysLeft(), minDays) }}</p>
+      </section>
+    }
+
+    @if (data(); as d) {
+      <div
+        class="insights"
+        [class.blurred]="locked()"
+        [attr.aria-hidden]="locked() || null"
+        [inert]="locked()"
+      >
+        @if (d.averageMood !== null) {
+          <section class="telos-card">
+            <p class="big">{{ t.average(decimal(d.averageMood)) }}</p>
+          </section>
+        }
+
+        @if (link(); as l) {
+          <section class="telos-card">
+            <h2 class="card-title">{{ t.link }}</h2>
+            <p class="strength">{{ l.strength }}</p>
+            <telos-progress-bar [percent]="l.percent" [label]="t.link + ' : ' + l.strength" />
+            <p class="hint">{{ l.hint }}</p>
+          </section>
+        }
+
+        @for (card of cards(); track card.key) {
+          <section class="telos-card">
+            <h2 class="card-title">{{ card.title }}</h2>
+            @if (card.rows) {
+              <ul class="rows">
+                @for (row of card.rows; track row.label) {
+                  <li [attr.aria-label]="rowLabel(row)">
+                    <span class="row-label" aria-hidden="true">{{ row.label }}</span>
+                    <span class="bar" aria-hidden="true">
+                      <span
+                        class="fill"
+                        [style.width.%]="(row.value / 5) * 100"
+                        [style.background]="moodVar(row.value)"
+                      ></span>
+                    </span>
+                    <span class="value" aria-hidden="true">{{ decimal(row.value) }}</span>
+                  </li>
+                }
+              </ul>
+              <p class="hint">{{ card.verdict }}</p>
+            } @else {
+              <p class="hint">{{ t.notEnough }}</p>
+            }
+          </section>
+        }
+
+        @if (week(); as w) {
+          <section class="telos-card">
+            <h2 class="card-title">{{ t.weekdays }}</h2>
+            <div class="week">
+              @for (b of w.bars; track $index) {
+                <div
+                  class="day"
+                  [attr.aria-label]="
+                    b.value !== null
+                      ? b.name + ' : ' + decimal(b.value) + ' sur 5'
+                      : b.name + ' : ' + t.notEnough
+                  "
+                >
+                  <span class="col" aria-hidden="true">
+                    @if (b.value !== null) {
+                      <span
+                        class="col-fill"
+                        [style.height.%]="(b.value / 5) * 100"
+                        [style.background]="moodVar(b.value)"
+                      ></span>
+                    }
+                  </span>
+                  <span class="col-value" aria-hidden="true">{{
+                    b.value !== null ? decimal(b.value) : '–'
+                  }}</span>
+                  <span class="col-initial" aria-hidden="true">{{ b.initial }}</span>
+                </div>
+              }
+            </div>
+            <p class="hint">{{ w.sentence ?? t.notEnough }}</p>
+          </section>
+        }
+      </div>
+    }
+  }
+</ion-content>

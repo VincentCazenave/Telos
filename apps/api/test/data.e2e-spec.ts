@@ -43,6 +43,7 @@ describe('authentification requise', () => {
     '/progress?horizon=day&periodKey=2027-01-15',
     '/days?from=2027-01-01&to=2027-01-31',
     '/reviews/2027-01',
+    '/goals/daily?from=2027-01-01&to=2027-01-31',
   ])('%s sans jeton → 401', async (url) => {
     await ctx.http().get(url).expect(401);
   });
@@ -193,6 +194,22 @@ describe('objectifs liés', () => {
     await as(alice)
       .get('/progress?horizon=month&periodKey=2031-01')
       .expect(200, { total: 0, done: 0, percent: 0 });
+  });
+
+  it('compte les objectifs du jour par date', async () => {
+    const a = await createGoal(alice, { title: 'A', horizon: 'day', periodKey: '2029-03-02' });
+    await createGoal(alice, { title: 'B', horizon: 'day', periodKey: '2029-03-02' });
+    await createGoal(alice, { title: 'C', horizon: 'day', periodKey: '2029-03-05' });
+    await createGoal(alice, { title: 'Mois', horizon: 'month', periodKey: '2029-03' });
+    await createGoal(bob, { title: 'Bob', horizon: 'day', periodKey: '2029-03-02' });
+    await as(alice).patch(`/goals/${a.id}`, { done: true }).expect(200);
+    await as(alice)
+      .get('/goals/daily?from=2029-03-01&to=2029-03-31')
+      .expect(200, [
+        { date: '2029-03-02', total: 2, done: 1 },
+        { date: '2029-03-05', total: 1, done: 0 },
+      ]);
+    await as(alice).get('/goals/daily?from=2029-01-01&to=2030-01-02').expect(400);
   });
 
   it('exige un filtre pour lister', async () => {

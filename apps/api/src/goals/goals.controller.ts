@@ -10,8 +10,9 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import type { Goal as PublicGoal, Progress } from '@telos/shared';
+import type { DayGoalStats, Goal as PublicGoal, Progress } from '@telos/shared';
 import { type AuthenticatedUser, CurrentUser } from '../common/current-user.decorator.js';
+import { DaysRangeQuery } from '../days/dto/day.dto.js';
 import { CreateGoalDto, ListGoalsQuery, ProgressQuery, UpdateGoalDto } from './dto/goal.dto.js';
 import { toPublicGoal } from './goal.mapper.js';
 import { GoalsService } from './goals.service.js';
@@ -26,6 +27,15 @@ export class GoalsController {
     @Query() query: ListGoalsQuery,
   ): Promise<PublicGoal[]> {
     return (await this.goals.list(user.id, query)).map(toPublicGoal);
+  }
+
+  /** Objectifs du jour comptés par date, sur 366 jours au plus. */
+  @Get('goals/daily')
+  daily(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query: DaysRangeQuery,
+  ): Promise<DayGoalStats[]> {
+    return this.goals.dailyStats(user.id, query.from, query.to);
   }
 
   @Post('goals')

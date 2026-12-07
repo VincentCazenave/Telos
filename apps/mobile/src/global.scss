@@ -82,3 +82,16 @@ ion-note:not([color]) {
   color: var(--telos-text-muted);
   font-size: 14px;
 }
+
+// Pop-up centrée (déblocage des corrélations…).
+ion-modal.telos-dialog {
+  --width: min(92%, 380px);
+  --height: auto;
+  --border-radius: var(--telos-radius-sheet);
+  --background: var(--telos-bg);
+}
+
+ion-modal.telos-dialog .ion-page {
+  position: relative;
+  contain: content;
+}

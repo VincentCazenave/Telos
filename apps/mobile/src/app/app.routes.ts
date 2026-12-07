@@ -39,6 +39,10 @@ export const routes: Routes = [
         loadComponent: () => import('./moods/mood-year.page').then((m) => m.MoodYearPage),
       },
       {
+        path: 'annee/correlations',
+        loadComponent: () => import('./insights/correlations.page').then((m) => m.CorrelationsPage),
+      },
+      {
         path: 'profil',
         loadComponent: () => import('./pages/profile/profile.page').then((m) => m.ProfilePage),
       },

@@ -137,6 +137,7 @@ GET    /me    PATCH /me    DELETE /me      # DELETE supprime aussi goals, days, 
 GET    /goals?horizon=day&periodKey=2027-01-15   (ou ?parentId=…)
 POST   /goals    PATCH /goals/:id    DELETE /goals/:id
 GET    /progress?horizon=month&periodKey=2027-01  # { total, done, percent }
+GET    /goals/daily?from=2026-01-01&to=2026-12-31 # [{ date, total, done }] objectifs du jour par date (corrélations, wrap)
 
 GET    /days?from=2026-01-01&to=2026-12-31
 PUT    /days/:date

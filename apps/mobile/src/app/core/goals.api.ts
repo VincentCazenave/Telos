@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import type { Goal, Horizon, Progress } from '@telos/shared';
+import type { DayGoalStats, Goal, Horizon, Progress } from '@telos/shared';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from './api';
 
@@ -47,6 +47,12 @@ export class GoalsApi {
 
   remove(id: string): Promise<void> {
     return firstValueFrom(this.http.delete<void>(`${this.api}/goals/${id}`));
+  }
+
+  /** Objectifs du jour comptés par date, sur 366 jours au plus. */
+  daily(from: string, to: string): Promise<DayGoalStats[]> {
+    const params = new HttpParams().set('from', from).set('to', to);
+    return firstValueFrom(this.http.get<DayGoalStats[]>(`${this.api}/goals/daily`, { params }));
   }
 
   progress(horizon: Horizon, periodKey: string): Promise<Progress> {

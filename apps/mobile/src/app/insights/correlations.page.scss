@@ -1,0 +1,146 @@
+ion-toolbar {
+  --background: var(--telos-bg);
+}
+
+ion-back-button {
+  --color: var(--telos-primary);
+}
+
+.telos-caption {
+  margin: 4px 0 0;
+}
+
+.telos-card {
+  margin-top: var(--telos-gap);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lock-title {
+  margin: 4px 0 0;
+  font-weight: 700;
+  font-size: 17px;
+}
+
+.insights.blurred {
+  filter: blur(6px);
+  opacity: 0.7;
+  pointer-events: none;
+  user-select: none;
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+  font-family: var(--telos-font-body);
+}
+
+.big {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.strength {
+  margin: 0;
+  font-family: var(--telos-font-display);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--telos-primary);
+}
+
+.hint {
+  margin: 0;
+  color: var(--telos-text-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rows li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'label value'
+    'bar bar';
+  gap: 4px 8px;
+  align-items: center;
+}
+
+.row-label {
+  grid-area: label;
+  font-size: 14px;
+}
+
+.value {
+  grid-area: value;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  grid-area: bar;
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--telos-track);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  align-items: end;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.col {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  max-width: 28px;
+  height: 96px;
+  border-radius: 8px;
+  background: var(--telos-track);
+  overflow: hidden;
+}
+
+.col-fill {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+}
+
+.col-value {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.col-initial {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--telos-text-muted);
+}
