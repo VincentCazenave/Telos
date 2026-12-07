@@ -7,6 +7,8 @@ WORKDIR /app
 COPY package.json package-lock.json tsconfig.base.json ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/api/package.json apps/api/
+# Manifeste seul : npm ci vérifie tous les espaces de travail du lockfile.
+COPY apps/mobile/package.json apps/mobile/
 RUN npm ci --workspace=@telos/shared --workspace=@telos/api --include-workspace-root
 COPY packages/shared packages/shared
 COPY apps/api apps/api
@@ -18,6 +20,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/api/package.json apps/api/
+COPY apps/mobile/package.json apps/mobile/
 RUN npm ci --omit=dev --workspace=@telos/shared --workspace=@telos/api && npm cache clean --force
 COPY --from=build /app/packages/shared/dist packages/shared/dist
 COPY --from=build /app/apps/api/dist apps/api/dist

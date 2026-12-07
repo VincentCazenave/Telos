@@ -6,5 +6,6 @@
 !**/.env.example
 .git
 .github
-apps/mobile
+apps/mobile/**
+!apps/mobile/package.json
 docs

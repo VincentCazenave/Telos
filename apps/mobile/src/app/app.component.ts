@@ -1,5 +1,9 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { IonApp, IonRouterOutlet } from '@ionic/angular';
+import { AuthService } from './core/auth.service';
+import { Reminders } from './core/reminders';
 
 @Component({
   selector: 'telos-root',
@@ -7,4 +11,23 @@ import { IonApp, IonRouterOutlet } from '@ionic/angular';
   imports: [IonApp, IonRouterOutlet],
   template: `<ion-app><ion-router-outlet /></ion-app>`,
 })
-export class AppComponent {}
+export class AppComponent {
+  private readonly auth = inject(AuthService);
+  private readonly reminders = inject(Reminders);
+  private readonly router = inject(Router);
+
+  constructor() {
+    // Les rappels suivent le profil : reprogrammés à chaque changement, annulés à la déconnexion.
+    effect(() => {
+      const user = this.auth.user();
+      if (user) void this.reminders.sync(user);
+      else if (this.auth.status() === 'anonymous') void this.reminders.cancelAll();
+    });
+
+    // Un tap sur un rappel ouvre l'écran concerné.
+    void LocalNotifications.addListener('localNotificationActionPerformed', (action) => {
+      const route = (action.notification.extra as { route?: unknown } | undefined)?.route;
+      if (typeof route === 'string' && route.startsWith('/')) void this.router.navigateByUrl(route);
+    }).catch(() => undefined);
+  }
+}

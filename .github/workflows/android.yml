@@ -1,0 +1,47 @@
+# Construit un APK Android de test (lancement manuel), sans Mac ni compte Google.
+# Le projet natif est généré à chaque fois depuis capacitor.config.ts.
+name: APK Android de test
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: "URL de l'API (ex. https://telos-api-xxxx.functions.fnc.fr-par.scw.cloud)"
+        required: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          # Le CLI Capacitor 9 demande Node 24.
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run build -w @telos/shared
+      - name: URL de l'API
+        working-directory: apps/mobile
+        env:
+          API_URL: ${{ inputs.api_url }}
+        run: |
+          node -e "const fs=require('fs');const p='src/environments/environment.ts';fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace(/apiUrl: '[^']*'/, 'apiUrl: ' + JSON.stringify(process.env.API_URL).replace(/\"/g, \"'\")))"
+          grep apiUrl src/environments/environment.ts
+      - name: Projet Android et build web
+        working-directory: apps/mobile
+        run: |
+          npx ng build
+          npx cap add android
+          npx cap sync android
+      - name: APK debug
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: telos-debug-apk
+          path: apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
