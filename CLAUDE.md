@@ -167,7 +167,7 @@ Onglets en bas : **Aujourd'hui, Mois, Année, Profil**. Écrans : connexion, onb
 - **TypeScript strict** partout, pas de `any` sans justification.
 - **Planifier avant de coder** : pour chaque fonctionnalité, plan court (fichiers touchés, étapes), puis implémentation.
 - **Un lot = une pull request** que Vincent relit et fusionne avant le lot suivant. Commits clairs, en français.
-- Front : composants standalone, signals pour l'état, services pour les appels API, intercepteur HTTP pour le JWT et le refresh.
+- Front : composants standalone (Ionic 9 : importer depuis `@ionic/angular`), signals pour l'état, services pour les appels API, intercepteur HTTP pour le JWT et le refresh (un seul refresh à la fois : le jeton est à usage unique). Jeton d'accès en mémoire, refresh token dans le Keychain / Keystore.
 - Back : un module NestJS par domaine (`auth`, `users`, `goals`, `days`, `reviews`), config par variables d'environnement (`.env` jamais commité, `.env.example` fourni).
 - Couleurs, typos, espacements : **variables CSS du thème Ionic** (jeu clair + jeu sombre), jamais de couleur en dur dans un composant.
 - Textes de l'interface en **français**, centralisés (et un fichier de textes par compagnon) pour une traduction future.

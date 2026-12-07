@@ -4,7 +4,7 @@ Une seule DA, deux thèmes : **clair** (base « Pousse », avec la chaleur de «
 
 Maquettes de référence : https://claude.ai/artifact/VUBaoTVjaKVPLfqsrxaj5N (page « Écrans V1 » pour les 16 écrans).
 
-Ces valeurs deviendront les variables CSS du thème Ionic au lot 4. Aucun composant ne doit utiliser de couleur en dur.
+Ces valeurs sont les variables CSS du thème Ionic (`apps/mobile/src/theme/variables.scss`, préfixe `--telos-`). Aucun composant ne doit utiliser de couleur en dur.
 
 ## Couleurs
 
@@ -19,7 +19,7 @@ Ces valeurs deviendront les variables CSS du thème Ionic au lot 4. Aucun compos
 | Bordures                          | `#DDD6C4` | `#34305E` |                                      |
 | Piste des barres / cases vides    | `#E7E1D2` | `#2A2650` |                                      |
 | Fond doux (pastilles, sélection)  | `#E9F1EA` | `#2C2858` |                                      |
-| Danger (suppression du compte)    | `#A3341A` | à définir | 6,1:1 sur le fond                    |
+| Danger (suppression du compte)    | `#A3341A` | `#FF8A70` | 6,1:1 / 7,9:1 sur le fond            |
 
 ## Humeurs
 

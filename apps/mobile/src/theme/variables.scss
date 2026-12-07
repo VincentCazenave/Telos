@@ -1,0 +1,123 @@
+/*
+ * Thèmes Telos : clair (Pousse) et sombre (Nocturne). Source : docs/design.md.
+ * Les composants n'utilisent que ces variables, jamais de couleur en dur.
+ * Le thème sombre s'applique avec la classe .ion-palette-dark sur <html> (ThemeService).
+ */
+:root {
+  --telos-font-display:
+    'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
+  --telos-font-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
+  --telos-radius-card: 16px;
+  --telos-radius-control: 12px;
+  --telos-radius-sheet: 24px;
+  --telos-screen-margin: 20px;
+  --telos-gap: 16px;
+
+  --telos-bg: #f4f1e8;
+  --telos-surface: #ffffff;
+  --telos-text: #1f2a22;
+  --telos-text-muted: #56625a;
+  --telos-primary: #2f6b4f;
+  --telos-on-primary: #ffffff;
+  --telos-border: #ddd6c4;
+  --telos-track: #e7e1d2;
+  --telos-soft: #e9f1ea;
+  --telos-danger: #a3341a;
+
+  --telos-mood-1: #6b5b4e;
+  --telos-mood-2: #a8957f;
+  --telos-mood-3: #e6dcc5;
+  --telos-mood-4: #9ccb8a;
+  --telos-mood-5: #3e8e5c;
+
+  --telos-accent-grain: #2f6b4f;
+  --telos-accent-tico: #b03e14;
+  --telos-accent-nuee: #3f5bb5;
+  --telos-accent-lumi: #835a0e;
+
+  /* Correspondance avec les variables d'Ionic. */
+  --ion-font-family: var(--telos-font-body);
+  --ion-background-color: var(--telos-bg);
+  --ion-background-color-rgb: 244, 241, 232;
+  --ion-text-color: var(--telos-text);
+  --ion-text-color-rgb: 31, 42, 34;
+  --ion-border-color: var(--telos-border);
+  --ion-item-background: var(--telos-surface);
+  --ion-card-background: var(--telos-surface);
+  --ion-toolbar-background: var(--telos-bg);
+  --ion-tab-bar-background: var(--telos-surface);
+  --ion-tab-bar-color: var(--telos-text-muted);
+  --ion-tab-bar-color-selected: var(--telos-primary);
+  --ion-color-step-50: var(--telos-soft);
+
+  --ion-color-primary: #2f6b4f;
+  --ion-color-primary-rgb: 47, 107, 79;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #295e46;
+  --ion-color-primary-tint: #447a61;
+
+  --ion-color-danger: #a3341a;
+  --ion-color-danger-rgb: 163, 52, 26;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #8f2e17;
+  --ion-color-danger-tint: #ac4831;
+
+  --ion-color-medium: #56625a;
+  --ion-color-medium-rgb: 86, 98, 90;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #4c564f;
+  --ion-color-medium-tint: #67716b;
+}
+
+:root.ion-palette-dark {
+  --telos-bg: #14122b;
+  --telos-surface: #221f45;
+  --telos-text: #f3f0ff;
+  --telos-text-muted: #b4aed6;
+  --telos-primary: #9d8cff;
+  --telos-on-primary: #14122b;
+  --telos-border: #34305e;
+  --telos-track: #2a2650;
+  --telos-soft: #2c2858;
+  /* Rouge éclairci pour garder 4,5:1 sur le fond nuit. */
+  --telos-danger: #ff8a70;
+
+  --telos-mood-1: #5468c9;
+  --telos-mood-2: #8fa4ee;
+  --telos-mood-3: #a9a3bf;
+  --telos-mood-4: #f6d58a;
+  --telos-mood-5: #f59a62;
+
+  /* Accents éclaircis pour le fond nuit. */
+  --telos-accent-grain: #7fc49f;
+  --telos-accent-tico: #ff9b6b;
+  --telos-accent-nuee: #9fb3ff;
+  --telos-accent-lumi: #f5c76b;
+
+  --ion-background-color-rgb: 20, 18, 43;
+  --ion-text-color-rgb: 243, 240, 255;
+
+  --ion-color-primary: #9d8cff;
+  --ion-color-primary-rgb: 157, 140, 255;
+  --ion-color-primary-contrast: #14122b;
+  --ion-color-primary-contrast-rgb: 20, 18, 43;
+  --ion-color-primary-shade: #8a7be0;
+  --ion-color-primary-tint: #a798ff;
+
+  --ion-color-danger: #ff8a70;
+  --ion-color-danger-rgb: 255, 138, 112;
+  --ion-color-danger-contrast: #14122b;
+  --ion-color-danger-contrast-rgb: 20, 18, 43;
+  --ion-color-danger-shade: #e07963;
+  --ion-color-danger-tint: #ff967e;
+
+  --ion-color-medium: #b4aed6;
+  --ion-color-medium-rgb: 180, 174, 214;
+  --ion-color-medium-contrast: #14122b;
+  --ion-color-medium-contrast-rgb: 20, 18, 43;
+  --ion-color-medium-shade: #9e99bc;
+  --ion-color-medium-tint: #bcb6da;
+}
