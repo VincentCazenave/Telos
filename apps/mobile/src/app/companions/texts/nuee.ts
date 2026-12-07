@@ -11,6 +11,8 @@ export const NUEE: CompanionTexts = {
   reminders:
     'Je flotterai près de toi à 18 h pour tes objectifs, et à 21 h pour écouter ta soirée.',
   account: 'Un compte, et tout ce que tu me confies sera gardé au chaud.',
+  guideWelcome: 'Bienvenue… Je te fais visiter tout doucement, ça prend 30 secondes.',
+  guideEnd: 'Tu connais les lieux maintenant. Je flotte pas loin si besoin.',
   firstDay: 'Le ciel est dégagé. Quel petit pas pour aujourd’hui ?',
   greeting: 'Prends une seconde pour toi. Qu’est-ce qui compte aujourd’hui ?',
   tooManyGoals:
