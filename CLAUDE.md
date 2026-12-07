@@ -145,6 +145,7 @@ PUT    /days/:date
 GET    /reviews/:month    PUT /reviews/:month
 PUT    /devices { token, platform }    DELETE /devices/:token   # push (V2)
 POST   /push/tick { secret }               # CRON Scaleway toutes les 15 min, voir docs/notifications-push.md
+GET    /voice/status    POST /voice/evening (multipart audio + date)  # proposition, voir docs/saisie-vocale.md
 GET    /wrap/:year                         # { year, goals, days, reviews } de l'année, pour le wrap (calculé dans l'app)
 ```
 

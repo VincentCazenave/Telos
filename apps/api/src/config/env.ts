@@ -27,6 +27,11 @@ export interface Env {
   APNS_PRODUCTION: boolean;
   /** Secret attendu par POST /push/tick (déclencheur CRON Scaleway). Vide : route désactivée. */
   PUSH_CRON_SECRET: string;
+  /** Saisie vocale : clé d'API d'un service compatible OpenAI (Scaleway Generative APIs). Vide : désactivée. */
+  VOICE_API_KEY: string;
+  VOICE_API_BASE: string;
+  VOICE_TRANSCRIBE_MODEL: string;
+  VOICE_CHAT_MODEL: string;
 }
 
 const str = (raw: unknown): string => (typeof raw === 'string' ? raw.trim() : '');
@@ -92,5 +97,9 @@ export function validateEnv(raw: Record<string, unknown>): Env {
     APNS_BUNDLE_ID: str(raw.APNS_BUNDLE_ID) || 'fr.telos.app',
     APNS_PRODUCTION: str(raw.APNS_PRODUCTION) === 'true',
     PUSH_CRON_SECRET: str(raw.PUSH_CRON_SECRET),
+    VOICE_API_KEY: str(raw.VOICE_API_KEY),
+    VOICE_API_BASE: (str(raw.VOICE_API_BASE) || 'https://api.scaleway.ai/v1').replace(/\/$/, ''),
+    VOICE_TRANSCRIBE_MODEL: str(raw.VOICE_TRANSCRIBE_MODEL) || 'whisper-large-v3',
+    VOICE_CHAT_MODEL: str(raw.VOICE_CHAT_MODEL) || 'mistral-small-3.2-24b-instruct-2506',
   };
 }

@@ -42,6 +42,7 @@ Mettre l'URL de l'API dans `apps/mobile/src/environments/environment.ts` (`apiUr
 ## 5. Options V2
 
 - Connexion Google / Apple : [`connexion-sociale.md`](connexion-sociale.md).
+- Saisie vocale (Scaleway Generative APIs) : [`saisie-vocale.md`](saisie-vocale.md).
 - Notifications push et déclencheur CRON `/push/tick` : [`notifications-push.md`](notifications-push.md).
 
 ## Coût attendu

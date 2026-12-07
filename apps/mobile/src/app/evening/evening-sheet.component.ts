@@ -3,12 +3,30 @@ import {
   Component,
   computed,
   inject,
+  type OnDestroy,
   type OnInit,
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonButton, IonContent, IonNote, IonTextarea, ModalController } from '@ionic/angular';
-import { type DayEntry, type Goal, LIMITS, type Mood, nextPeriodKey } from '@telos/shared';
+import {
+  IonButton,
+  IonContent,
+  IonIcon,
+  IonNote,
+  IonSpinner,
+  IonTextarea,
+  ModalController,
+} from '@ionic/angular';
+import {
+  type DayEntry,
+  type DayEntrySource,
+  type Goal,
+  LIMITS,
+  type Mood,
+  nextPeriodKey,
+} from '@telos/shared';
+import { addIcons } from 'ionicons';
+import { micOutline, stopCircleOutline } from 'ionicons/icons';
 import { COMPANION_INFO } from '../companions/companions';
 import { SpeechBubbleComponent } from '../companions/speech-bubble.component';
 import { errorMessage } from '../core/api-error';
@@ -19,6 +37,9 @@ import { GoalItemComponent } from '../goals/goal-item.component';
 import { GoalSheet } from '../goals/goal-sheet.service';
 import { FR } from '../i18n/fr';
 import { MoodPickerComponent } from '../ui/mood-picker.component';
+import { VoiceApi } from '../core/voice.api';
+import { MicrophoneDeniedError, VoiceRecorder } from '../voice/voice-recorder';
+import { clock, voiceSummary } from '../voice/voice-summary';
 
 export interface EveningSheetData {
   /** Jour noté ('YYYY-MM-DD'). */
@@ -35,6 +56,8 @@ export interface EveningSheetData {
     IonButton,
     IonTextarea,
     IonNote,
+    IonIcon,
+    IonSpinner,
     SpeechBubbleComponent,
     MoodPickerComponent,
     GoalItemComponent,
@@ -50,6 +73,35 @@ export interface EveningSheetData {
           [mood]="mood() ?? 4"
           [size]="52"
         />
+        @if (voiceOn()) {
+          <section class="voice" aria-live="polite">
+            @switch (voiceState()) {
+              @case ('recording') {
+                <ion-button expand="block" class="rec" (click)="stopVoice()">
+                  <ion-icon slot="start" name="stop-circle-outline" aria-hidden="true" />
+                  {{ v.stop }}
+                </ion-button>
+                <p class="voice-hint">{{ v.recording(elapsed()) }}</p>
+              }
+              @case ('thinking') {
+                <p class="voice-hint"><ion-spinner name="dots" /> {{ v.thinking }}</p>
+              }
+              @default {
+                <ion-button expand="block" fill="outline" (click)="startVoice()">
+                  <ion-icon slot="start" name="mic-outline" aria-hidden="true" />
+                  {{ v.cta }}
+                </ion-button>
+                <p class="voice-hint">{{ voiceMessage() ?? v.hint }}</p>
+                @if (transcript()) {
+                  <details>
+                    <summary>{{ v.understood }}</summary>
+                    <p class="transcript">« {{ transcript() }} »</p>
+                  </details>
+                }
+              }
+            }
+          </section>
+        }
         <section class="group">
           <h3 class="label">{{ t.mood }}</h3>
           <telos-mood-picker [companion]="c.id" [(value)]="mood" />
@@ -102,6 +154,37 @@ export interface EveningSheetData {
       font-weight: 700;
       color: var(--telos-text);
     }
+    .voice {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .voice ion-button {
+      min-height: 48px;
+      margin: 0;
+    }
+    .rec {
+      --background: var(--telos-danger);
+      --color: var(--telos-on-primary);
+    }
+    .voice-hint,
+    .transcript {
+      margin: 0;
+      font-size: 14px;
+      color: var(--telos-text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    summary {
+      font-size: 14px;
+      color: var(--telos-primary);
+      font-weight: 600;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
     .visually-hidden {
       position: absolute;
       width: 1px;
@@ -111,7 +194,7 @@ export interface EveningSheetData {
     }
   `,
 })
-export class EveningSheetComponent implements OnInit {
+export class EveningSheetComponent implements OnInit, OnDestroy {
   data!: EveningSheetData;
 
   private readonly days = inject(DaysApi);
@@ -119,6 +202,8 @@ export class EveningSheetComponent implements OnInit {
   private readonly sheet = inject(GoalSheet);
   private readonly modals = inject(ModalController);
   private readonly auth = inject(AuthService);
+  private readonly voiceApi = inject(VoiceApi);
+  private readonly recorder = inject(VoiceRecorder);
 
   protected readonly t = FR.evening;
   protected readonly noteMax = LIMITS.dayNoteMax;
@@ -130,13 +215,75 @@ export class EveningSheetComponent implements OnInit {
   protected readonly todayDone = computed(() => this.todayGoals().filter((g) => g.done).length);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly v = FR.voice;
+  /** Bouton vocal : service configuré sur le serveur et micro disponible. */
+  protected readonly voiceOn = signal(false);
+  protected readonly voiceState = signal<'idle' | 'recording' | 'thinking'>('idle');
+  protected readonly voiceMessage = signal<string | null>(null);
+  protected readonly transcript = signal<string | null>(null);
+  protected readonly elapsed = computed(() => clock(this.recorder.seconds()));
+  private source: DayEntrySource = 'manual';
   protected readonly companion = computed(() => {
     const user = this.auth.user();
     return user ? COMPANION_INFO[user.companion] : null;
   });
 
+  constructor() {
+    addIcons({ micOutline, stopCircleOutline });
+  }
+
   ngOnInit(): void {
     void this.load();
+    if (this.recorder.supported()) {
+      void this.voiceApi.enabled().then((on) => this.voiceOn.set(on));
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.recorder.cancel();
+  }
+
+  protected async startVoice(): Promise<void> {
+    this.voiceMessage.set(null);
+    try {
+      await this.recorder.start();
+      this.voiceState.set('recording');
+    } catch (error) {
+      this.voiceMessage.set(
+        error instanceof MicrophoneDeniedError ? this.v.micDenied : errorMessage(error),
+      );
+    }
+  }
+
+  protected async stopVoice(): Promise<void> {
+    const audio = await this.recorder.stop();
+    if (audio.size < 1000) {
+      this.voiceState.set('idle');
+      this.voiceMessage.set(this.v.tooShort);
+      return;
+    }
+    this.voiceState.set('thinking');
+    try {
+      const proposal = await this.voiceApi.evening(this.data.date, audio);
+      this.transcript.set(proposal.transcript || null);
+      if (proposal.mood) this.mood.set(proposal.mood);
+      if (proposal.note) this.note.set(proposal.note);
+      for (const id of proposal.doneGoalIds) {
+        const goal = this.todayGoals().find((g) => g.id === id && !g.done);
+        if (goal) await this.toggleToday(goal);
+      }
+      const tomorrow = nextPeriodKey(this.data.date);
+      for (const title of proposal.tomorrowGoals) {
+        const created = await this.goals.create({ title, horizon: 'day', periodKey: tomorrow });
+        this.tomorrowGoals.update((l) => [...l, created]);
+      }
+      this.voiceMessage.set(voiceSummary(proposal) ?? this.v.nothing);
+      if (proposal.mood || proposal.note) this.source = 'voice';
+    } catch (error) {
+      this.voiceMessage.set(errorMessage(error));
+    } finally {
+      this.voiceState.set('idle');
+    }
   }
 
   protected async addTomorrow(): Promise<void> {
@@ -188,6 +335,7 @@ export class EveningSheetComponent implements OnInit {
         this.data.date,
         mood,
         this.note().trim() || undefined,
+        this.source,
       );
       await this.modals.dismiss(entry, 'saved');
     } catch (error) {
