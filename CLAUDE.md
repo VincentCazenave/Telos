@@ -143,6 +143,15 @@ PUT    /days/:date
 GET    /reviews/:month    PUT /reviews/:month
 ```
 
+Comportements précis :
+
+- Un objectif se rattache à un parent de l'horizon supérieur **et** de la période parente (jour → même mois, mois → même année). Sinon : 400.
+- Au-delà de 20 objectifs pour un jour : 422.
+- Reporter un objectif (`PATCH periodKey`) le détache de son parent s'il change de période parente.
+- Supprimer un objectif détache ses sous-objectifs, sans les supprimer.
+- `GET /reviews/:month` renvoie 404 tant que le bilan n'existe pas : l'app le préremplit.
+- `GET /days` : plage de 366 jours au plus.
+
 Règles : toutes les routes hors `/auth` sont protégées par JWT ; un utilisateur ne lit et ne modifie que **ses** données (vérifier `userId` à chaque requête) ; format d'erreur uniforme `{ statusCode, message, error }`.
 
 ---

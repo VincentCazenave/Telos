@@ -1,10 +1,10 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { type HydratedDocument, Types } from 'mongoose';
+import { type HydratedDocument, SchemaTypes, Types } from 'mongoose';
 
 /** Jeton de rafraîchissement : on ne stocke que son empreinte SHA-256. */
 @Schema({ timestamps: true, collection: 'refresh_tokens' })
 export class RefreshToken {
-  @Prop({ type: Types.ObjectId, required: true, index: true })
+  @Prop({ type: SchemaTypes.ObjectId, required: true, index: true })
   userId: Types.ObjectId;
 
   @Prop({ required: true })

@@ -5,7 +5,10 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module.js';
 import { type Env, validateEnv } from './config/env.js';
+import { DaysModule } from './days/days.module.js';
+import { GoalsModule } from './goals/goals.module.js';
 import { HealthController } from './health/health.controller.js';
+import { ReviewsModule } from './reviews/reviews.module.js';
 import { UsersModule } from './users/users.module.js';
 
 @Module({
@@ -22,6 +25,9 @@ import { UsersModule } from './users/users.module.js';
     ThrottlerModule.forRoot({ throttlers: [{ name: 'default', ttl: 60_000, limit: 120 }] }),
     UsersModule,
     AuthModule,
+    GoalsModule,
+    DaysModule,
+    ReviewsModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
