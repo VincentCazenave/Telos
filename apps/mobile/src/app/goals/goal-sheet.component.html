@@ -37,6 +37,16 @@
     (ngModelChange)="description.set($event ?? '')"
   />
 
+  <div class="group essential">
+    <ion-toggle
+      justify="space-between"
+      [checked]="essential()"
+      (ionChange)="essential.set($event.detail.checked)"
+      ><span class="star" aria-hidden="true">★</span> {{ t.essential }}</ion-toggle
+    >
+    <p class="telos-caption">{{ t.essentialHint(companion()?.name ?? '', essentialMax) }}</p>
+  </div>
+
   <div class="group">
     <span class="label" id="when-label">{{ t.when }}</span>
     @if (horizon() === 'day') {

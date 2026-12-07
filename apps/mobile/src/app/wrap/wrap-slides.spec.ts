@@ -26,6 +26,7 @@ describe('wrapSlides', () => {
         horizon: 'day' as const,
         periodKey: '2026-04-02',
         done: true,
+        essential: false,
         order: 0,
         createdAt: '',
         updatedAt: '',

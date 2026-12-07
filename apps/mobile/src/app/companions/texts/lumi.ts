@@ -22,5 +22,6 @@ export const LUMI: CompanionTexts = {
     'Tu me fais briller ! Belle journée.',
     'Je scintille de partout ! Quelle journée !',
   ],
+  essentialReminder: 'Une petite lumière sur l’essentiel du jour : {goal}. Il est encore temps !',
   notifications: COMPANION_NOTIFICATIONS.lumi,
 };

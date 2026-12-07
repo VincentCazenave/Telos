@@ -23,5 +23,6 @@ export const GRAIN: CompanionTexts = {
     'Belle pousse aujourd’hui. Je suis fier de toi.',
     'Quelle floraison ! Garde cette journée au chaud.',
   ],
+  essentialReminder: 'Ta graine du jour attend encore un peu d’eau : {goal}. On s’en occupe ?',
   notifications: COMPANION_NOTIFICATIONS.grain,
 };

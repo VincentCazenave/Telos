@@ -20,6 +20,7 @@ import {
   IonSegmentButton,
   IonSelect,
   IonSelectOption,
+  IonToggle,
   ModalController,
 } from '@ionic/angular';
 import {
@@ -80,6 +81,7 @@ export type GoalSheetResult = { role: 'saved'; goal: Goal } | { role: 'deleted';
     IonSegmentButton,
     IonSelect,
     IonSelectOption,
+    IonToggle,
     SpeechBubbleComponent,
   ],
   templateUrl: './goal-sheet.component.html',
@@ -108,6 +110,8 @@ export class GoalSheetComponent implements OnInit {
   protected readonly title = signal('');
   protected readonly description = signal('');
   protected readonly parentId = signal<string>('');
+  protected readonly essential = signal(false);
+  protected readonly essentialMax = LIMITS.essentialMax;
   protected readonly parents = signal<Goal[]>([]);
   /** Vrai dès que l'utilisateur a choisi lui-même (même « Aucun ») : on ne présélectionne plus. */
   private parentTouched = false;
@@ -162,6 +166,7 @@ export class GoalSheetComponent implements OnInit {
     );
     this.title.set(goal?.title ?? '');
     this.description.set(goal?.description ?? '');
+    this.essential.set(goal?.essential ?? false);
     this.parentId.set(goal?.parentId ?? this.data.parentId ?? '');
   }
 
@@ -226,6 +231,7 @@ export class GoalSheetComponent implements OnInit {
             title,
             description: description || null,
             parentId: this.parentId() || null,
+            essential: this.essential(),
             ...(this.periodKey() !== this.data.goal.periodKey
               ? { periodKey: this.periodKey() }
               : {}),
@@ -236,6 +242,7 @@ export class GoalSheetComponent implements OnInit {
             horizon: this.horizon(),
             periodKey: this.periodKey(),
             ...(this.parentId() ? { parentId: this.parentId() } : {}),
+            ...(this.essential() ? { essential: true } : {}),
           });
       await this.modals.dismiss({ role: 'saved', goal } satisfies GoalSheetResult, 'saved');
     } catch (error) {

@@ -1,5 +1,5 @@
 import type { User } from '@telos/shared';
-import { buildReminders, REMINDER_IDS } from './reminders';
+import { buildReminders, essentialBody, REMINDER_IDS } from './reminders';
 
 const user: User = {
   id: 'u1',
@@ -15,14 +15,38 @@ const user: User = {
 describe('buildReminders', () => {
   const now = new Date(2026, 11, 7, 10, 0); // 7 décembre 2026, 10 h, heure du téléphone
 
-  it('programme les rappels du jour et du soir, écrits par le compagnon', () => {
+  it('programme les objectifs du jour sur 30 jours et la soirée, écrits par le compagnon', () => {
     const list = buildReminders(user, now);
-    expect(list.map((n) => n.id)).toEqual([REMINDER_IDS.day, REMINDER_IDS.evening]);
-    expect(list[0]).toMatchObject({ title: 'Tico', schedule: { on: { hour: 18, minute: 0 } } });
-    expect(list[1]).toMatchObject({
+    const days = list.filter((n) => n.id >= REMINDER_IDS.dayFirst);
+    expect(days).toHaveLength(30);
+    const first = days[0]?.schedule?.at as Date;
+    expect([first.getMonth(), first.getDate(), first.getHours()]).toEqual([11, 7, 18]);
+    expect(days[0]).toMatchObject({ title: 'Tico', id: REMINDER_IDS.dayFirst });
+    expect(list.find((n) => n.id === REMINDER_IDS.evening)).toMatchObject({
       schedule: { on: { hour: 21, minute: 30 } },
       extra: { evening: true },
     });
+    // Au plus 64 notifications en attente sur iOS.
+    const all = buildReminders(
+      { ...user, reminders: { ...user.reminders, monthEnabled: true } },
+      now,
+    );
+    expect(all.length).toBeLessThanOrEqual(64);
+  });
+
+  it('saute le rappel du jour s’il est déjà passé', () => {
+    const late = new Date(2026, 11, 7, 19, 0);
+    const first = buildReminders(user, late)[0]?.schedule?.at as Date;
+    expect(first.getDate()).toBe(8);
+  });
+
+  it('cite l’essentiel non coché du jour', () => {
+    const list = buildReminders(user, now, { '2026-12-07': ['Courir 5 km'] });
+    expect(list[0]?.body).toContain('« Courir 5 km »');
+    expect(list[1]?.body).not.toContain('Courir');
+    expect(essentialBody('À faire : {goal}', ['A', 'B', 'C'])).toBe(
+      'À faire : « A » (et 2 autres)',
+    );
   });
 
   it('ne programme rien pour un rappel désactivé', () => {

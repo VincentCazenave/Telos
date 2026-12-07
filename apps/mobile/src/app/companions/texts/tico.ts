@@ -22,5 +22,6 @@ export const TICO: CompanionTexts = {
     'Ça crépite bien ! Belle journée.',
     'Feu d’artifice ! Tu as tout donné aujourd’hui.',
   ],
+  essentialReminder: 'Il reste l’essentiel : {goal}. On l’allume avant ce soir ?',
   notifications: COMPANION_NOTIFICATIONS.tico,
 };

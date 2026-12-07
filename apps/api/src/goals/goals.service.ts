@@ -23,6 +23,7 @@ import type { CreateGoalDto, ListGoalsQuery, UpdateGoalDto } from './dto/goal.dt
 import { Goal, type GoalDocument } from './goal.schema.js';
 
 export const GOAL_NOT_FOUND = 'Objectif introuvable';
+export const ESSENTIAL_LIMIT_REACHED = `Tu as déjà ${LIMITS.essentialMax} objectifs essentiels sur cette période`;
 export const DAILY_LIMIT_REACHED = `Tu as atteint la limite de ${LIMITS.dailyGoalsMax} objectifs pour ce jour`;
 
 @Injectable()
@@ -39,7 +40,8 @@ export class GoalsService {
     if (!query.parentId && !query.periodKey) {
       throw new BadRequestException('Indique horizon et periodKey, ou parentId');
     }
-    return this.goals.find(filter).sort({ order: 1, createdAt: 1 }).exec();
+    // Les essentiels d'abord, puis l'ordre de création.
+    return this.goals.find(filter).sort({ essential: -1, order: 1, createdAt: 1 }).exec();
   }
 
   async findOwned(userId: string, id: string): Promise<GoalDocument> {
@@ -52,6 +54,7 @@ export class GoalsService {
   async create(userId: string, dto: CreateGoalDto): Promise<GoalDocument> {
     if (dto.parentId) await this.assertParent(userId, dto.horizon, dto.periodKey, dto.parentId);
     await this.assertRoom(userId, dto.horizon, dto.periodKey);
+    if (dto.essential) await this.assertEssentialRoom(userId, dto.horizon, dto.periodKey);
     const last = await this.goals
       .findOne({ userId, horizon: dto.horizon, periodKey: dto.periodKey })
       .sort({ order: -1 })
@@ -64,6 +67,7 @@ export class GoalsService {
       horizon: dto.horizon,
       periodKey: dto.periodKey,
       ...(dto.parentId ? { parentId: new Types.ObjectId(dto.parentId) } : {}),
+      essential: dto.essential ?? false,
       order: last ? last.order + 1 : 0,
     });
   }
@@ -76,6 +80,9 @@ export class GoalsService {
         throw new BadRequestException(['periodKey ne correspond pas à l’horizon de l’objectif']);
       }
       await this.assertRoom(userId, goal.horizon, dto.periodKey);
+      if (goal.essential && dto.essential !== false) {
+        await this.assertEssentialRoom(userId, goal.horizon, dto.periodKey, goal._id);
+      }
       goal.periodKey = dto.periodKey;
       // Le parent ne suit pas si l'objectif change de période parente.
       if (dto.parentId === undefined && goal.parentId) {
@@ -95,6 +102,12 @@ export class GoalsService {
     if (dto.title !== undefined) goal.title = dto.title;
     if (dto.description !== undefined) goal.description = dto.description || undefined;
     if (dto.order !== undefined) goal.order = dto.order;
+    if (dto.essential !== undefined && dto.essential !== goal.essential) {
+      if (dto.essential) {
+        await this.assertEssentialRoom(userId, goal.horizon, goal.periodKey, goal._id);
+      }
+      goal.essential = dto.essential;
+    }
     if (dto.done !== undefined && dto.done !== goal.done) {
       goal.done = dto.done;
       goal.doneAt = dto.done ? new Date() : undefined;
@@ -166,6 +179,27 @@ export class GoalsService {
           ? 'Un objectif du jour se rattache à un objectif du même mois'
           : 'Un objectif du mois se rattache à un objectif de la même année',
       ]);
+    }
+  }
+
+  /** 3 essentiels au plus par période : au-delà, plus rien n'est essentiel. */
+  private async assertEssentialRoom(
+    userId: string,
+    horizon: Horizon,
+    periodKey: string,
+    except?: Types.ObjectId,
+  ): Promise<void> {
+    const count = await this.goals
+      .countDocuments({
+        userId,
+        horizon,
+        periodKey,
+        essential: true,
+        ...(except ? { _id: { $ne: except } } : {}),
+      })
+      .exec();
+    if (count >= LIMITS.essentialMax) {
+      throw new UnprocessableEntityException(ESSENTIAL_LIMIT_REACHED);
     }
   }
 

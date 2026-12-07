@@ -27,7 +27,7 @@ import { FR } from '../i18n/fr';
     <button
       type="button"
       class="body"
-      [attr.aria-label]="t.edit + ' : ' + goal().title"
+      [attr.aria-label]="t.edit + ' : ' + goal().title + (goal().essential ? ', ' + essential : '')"
       (click)="opened.emit(goal())"
     >
       <span class="title" [class.done]="goal().done">{{ goal().title }}</span>
@@ -35,6 +35,9 @@ import { FR } from '../i18n/fr';
         <span class="sub">{{ subtitle() }}</span>
       }
     </button>
+    @if (goal().essential) {
+      <span class="star" aria-hidden="true">★</span>
+    }
     <ion-icon class="chev" name="chevron-forward-outline" aria-hidden="true" />
   `,
   styles: `
@@ -99,6 +102,10 @@ import { FR } from '../i18n/fr';
       font-size: 12px;
       color: var(--telos-text-muted);
     }
+    .star {
+      color: var(--telos-primary);
+      font-size: 16px;
+    }
     .chev {
       color: var(--telos-text-muted);
       font-size: 16px;
@@ -111,6 +118,7 @@ export class GoalItemComponent {
   readonly toggled = output<Goal>();
   readonly opened = output<Goal>();
   protected readonly t = FR.goals;
+  protected readonly essential = FR.goals.essentialMark;
 
   constructor() {
     addIcons({ checkmarkOutline, chevronForwardOutline });

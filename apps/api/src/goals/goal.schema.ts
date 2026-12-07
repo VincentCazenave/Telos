@@ -30,6 +30,9 @@ export class Goal {
   @Prop()
   doneAt?: Date;
 
+  @Prop({ default: false })
+  essential: boolean;
+
   @Prop({ default: 0 })
   order: number;
 

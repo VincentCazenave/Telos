@@ -9,6 +9,7 @@ const goal = (o: Partial<Goal> & Pick<Goal, 'horizon' | 'periodKey'>): Goal => (
   userId: 'u',
   title: 'x',
   done: false,
+  essential: false,
   order: 0,
   createdAt: '',
   updatedAt: '',

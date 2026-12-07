@@ -24,5 +24,6 @@ export const NUEE: CompanionTexts = {
     'Quelques éclaircies, c’est doux à entendre.',
     'Grand ciel bleu ! Savoure cette journée.',
   ],
+  essentialReminder: 'Doucement… l’essentiel d’aujourd’hui t’attend encore : {goal}.',
   notifications: COMPANION_NOTIFICATIONS.nuee,
 };

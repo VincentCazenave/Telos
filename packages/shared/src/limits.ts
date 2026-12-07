@@ -11,6 +11,8 @@ export const LIMITS = {
   dailyGoalsMax: 20,
   /** Au-delà, le compagnon prévient que trop d'objectifs peut être contre-productif. */
   dailyGoalsWarningThreshold: 5,
+  /** Objectifs « essentiels » (étoile) par période, quel que soit l'horizon. */
+  essentialMax: 3,
   /** Jours d'historique d'humeur avant de débloquer les corrélations (V2). */
   correlationMinDays: 60,
   /** Mot de passe oublié : code à 6 chiffres, valable 15 min, 5 essais. */
