@@ -23,7 +23,7 @@ Ces valeurs sont les variables CSS du thème Ionic (`apps/mobile/src/theme/varia
 
 ## Humeurs
 
-Les cinq couleurs diffèrent aussi en clarté, et ne sont jamais seules : chaque humeur est montrée avec l'état du compagnon et son libellé.
+Les cinq couleurs diffèrent aussi en clarté, et ne sont jamais seules : chaque humeur est montrée avec l'état du compagnon et son libellé. Le texte posé sur une couleur d'humeur utilise `--telos-on-mood-N` (blanc ou encre, contraste ≥ 4,5:1) ; le vert « Super » clair a été foncé à `#367F56` pour porter du texte blanc.
 
 | Humeur | Libellé  | Clair     | Sombre    |
 | ------ | -------- | --------- | --------- |
@@ -31,7 +31,7 @@ Les cinq couleurs diffèrent aussi en clarté, et ne sont jamais seules : chaque
 | 2      | Bof      | `#A8957F` | `#8FA4EE` |
 | 3      | Neutre   | `#E6DCC5` | `#A9A3BF` |
 | 4      | Bien     | `#9CCB8A` | `#F6D58A` |
-| 5      | Super    | `#3E8E5C` | `#F59A62` |
+| 5      | Super    | `#367F56` | `#F59A62` |
 
 ## Typographie
 

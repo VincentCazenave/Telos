@@ -1,0 +1,62 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/mois" text="Mois" />
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <h1 class="telos-screen-title">{{ title }}</h1>
+  @if (averageLabel()) {
+    <p class="telos-caption">{{ averageLabel() }}</p>
+  }
+  @if (prefilled() && companion(); as c) {
+    <div class="block">
+      <telos-speech-bubble [companion]="c" [text]="t.prefilled" [mood]="4" [size]="48" />
+    </div>
+  }
+  @for (side of ['plus', 'minus']; track side) {
+    <section class="telos-card block side" [class.minus]="side === 'minus'">
+      <h2 class="side-title">
+        <span class="sign" aria-hidden="true">{{ side === 'plus' ? '+' : '−' }}</span>
+        {{ side === 'plus' ? t.plus : t.minus }}
+      </h2>
+      <p class="telos-caption">{{ side === 'plus' ? t.plusHint : t.minusHint }}</p>
+      @for (line of list($any(side))(); track $index) {
+        <div class="line">
+          <ion-input
+            class="field"
+            [attr.aria-label]="(side === 'plus' ? t.plus : t.minus) + ' ' + ($index + 1)"
+            [placeholder]="t.placeholder"
+            [maxlength]="itemMax"
+            [ngModel]="line"
+            (ngModelChange)="setLine($any(side), $index, $event)"
+          />
+          <ion-button
+            fill="clear"
+            [attr.aria-label]="t.remove"
+            (click)="removeLine($any(side), $index)"
+          >
+            <ion-icon slot="icon-only" name="close-outline" aria-hidden="true" />
+          </ion-button>
+        </div>
+      }
+      <ion-button
+        fill="clear"
+        size="small"
+        [disabled]="list($any(side))().length >= itemsMax"
+        (click)="addLine($any(side))"
+      >
+        + {{ t.add }}
+      </ion-button>
+    </section>
+  }
+  @if (error()) {
+    <ion-note class="block" color="danger" role="alert">{{ error() }}</ion-note>
+  }
+
+  <ion-button class="block save" expand="block" [disabled]="busy()" (click)="save()">{{
+    t.save
+  }}</ion-button>
+</ion-content>

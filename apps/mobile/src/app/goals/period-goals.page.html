@@ -17,7 +17,7 @@
   </header>
 
   @if (error()) {
-  <ion-note class="block" color="danger" role="alert">{{ error() }}</ion-note>
+    <ion-note class="block" color="danger" role="alert">{{ error() }}</ion-note>
   }
 
   <section class="telos-card block summary">
@@ -25,8 +25,10 @@
     <div class="stack">
       <h2 class="card-title">{{ horizon() === 'month' ? t.monthGoals : t.yearGoals }}</h2>
       <p class="telos-caption">
-        {{ progress().done }}/{{ progress().total }} @if (daysLeft() !== null) { · {{
-        t.daysLeft(daysLeft()!) }} }
+        {{ progress().done }}/{{ progress().total }}
+        @if (daysLeft() !== null) {
+          · {{ t.daysLeft(daysLeft()!) }}
+        }
       </p>
     </div>
   </section>
@@ -37,20 +39,22 @@
   </div>
 
   @for (g of goals(); track g.id) {
-  <section class="telos-card block goal-card">
-    <telos-goal-item [goal]="g" (toggled)="toggle($event)" (opened)="edit($event)" />
-    @if (childProgress(g); as p) {
-    <div class="sub-progress">
-      <telos-progress-bar [percent]="p.percent" [height]="6" [label]="g.title" />
-      <span class="telos-caption">{{ t.childrenDone(p.done, p.total) }}</span>
-    </div>
+    <section class="telos-card block goal-card">
+      <telos-goal-item [goal]="g" (toggled)="toggle($event)" (opened)="edit($event)" />
+      @if (childProgress(g); as p) {
+        <div class="sub-progress">
+          <telos-progress-bar [percent]="p.percent" [height]="6" [label]="g.title" />
+          <span class="telos-caption">{{ t.childrenDone(p.done, p.total) }}</span>
+        </div>
+      }
+    </section>
+  } @empty {
+    @if (loaded()) {
+      <button type="button" class="empty block" (click)="add()">
+        {{ horizon() === 'month' ? t.emptyMonth : t.emptyYear }}
+      </button>
     }
-  </section>
-  } @empty { @if (loaded()) {
-  <button type="button" class="empty block" (click)="add()">
-    {{ horizon() === 'month' ? t.emptyMonth : t.emptyYear }}
-  </button>
-  } }
+  }
 
   <ng-content />
 </ion-content>

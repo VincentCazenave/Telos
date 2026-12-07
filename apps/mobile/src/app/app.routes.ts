@@ -27,8 +27,16 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/month/month.page').then((m) => m.MonthPage),
       },
       {
+        path: 'mois/bilan/:month',
+        loadComponent: () => import('./review/review.page').then((m) => m.ReviewPage),
+      },
+      {
         path: 'annee',
         loadComponent: () => import('./pages/year/year.page').then((m) => m.YearPage),
+      },
+      {
+        path: 'annee/humeurs',
+        loadComponent: () => import('./moods/mood-year.page').then((m) => m.MoodYearPage),
       },
       {
         path: 'profil',
