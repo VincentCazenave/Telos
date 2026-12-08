@@ -99,6 +99,7 @@ describe('saisie vocale', () => {
   });
 
   it('refuse sans audio, avec un mauvais format ou une mauvaise date', async () => {
+    vi.spyOn(ctx.app.get(VoiceClient), 'enabled', 'get').mockReturnValue(true);
     const post = () =>
       ctx
         .http()
