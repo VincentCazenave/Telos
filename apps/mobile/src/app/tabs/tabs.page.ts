@@ -3,12 +3,20 @@ import { IonLabel, IonTabBar, IonTabButton, IonTabs } from '@ionic/angular';
 import { GuideOverlayComponent } from '../guide/guide-overlay.component';
 import { GuideService } from '../guide/guide.service';
 import { FR } from '../i18n/fr';
+import { OfflineBannerComponent } from '../ui/offline-banner.component';
 import { TAB_ICONS } from './tab-icons';
 
 @Component({
   selector: 'telos-tabs',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IonTabs, IonTabBar, IonTabButton, IonLabel, GuideOverlayComponent],
+  imports: [
+    IonTabs,
+    IonTabBar,
+    IonTabButton,
+    IonLabel,
+    GuideOverlayComponent,
+    OfflineBannerComponent,
+  ],
   template: `
     <ion-tabs>
       <ion-tab-bar slot="bottom">
@@ -46,6 +54,7 @@ import { TAB_ICONS } from './tab-icons';
         </ion-tab-button>
       </ion-tab-bar>
     </ion-tabs>
+    <telos-offline-banner />
     <telos-guide-overlay />
   `,
   styles: `

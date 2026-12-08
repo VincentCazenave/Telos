@@ -3,6 +3,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import type { AuthProvider, AuthTokens, User } from '@telos/shared';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from './api';
+import { OfflineStore } from './offline-store';
 import { TokenStorage } from './token-storage';
 
 export type AuthStatus = 'unknown' | 'authenticated' | 'anonymous';
@@ -32,6 +33,7 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly api = inject(API_URL);
   private readonly storage = inject(TokenStorage);
+  private readonly offline = inject(OfflineStore);
 
   private readonly _user = signal<User | null>(null);
   private readonly _status = signal<AuthStatus>('unknown');
@@ -62,8 +64,9 @@ export class AuthService {
         await this.clear();
         return;
       }
-      // Hors ligne : on garde la session, les écrans réessaieront.
+      // Hors ligne : on garde la session, avec le profil gardé sur le téléphone.
       this._status.set('authenticated');
+      await this.loadMe().catch(() => undefined);
     }
   }
 
@@ -149,6 +152,7 @@ export class AuthService {
     this._user.set(null);
     this._status.set('anonymous');
     await this.storage.clear();
+    await this.offline.reset();
   }
 
   private async doRefresh(): Promise<string> {

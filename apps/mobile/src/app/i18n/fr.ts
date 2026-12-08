@@ -5,6 +5,19 @@
 export const FR = {
   app: { name: 'Telos' },
   tabs: { today: "Aujourd'hui", month: 'Mois', year: 'Année', profile: 'Profil' },
+  offline: {
+    offline: 'Hors ligne : tu vois tes dernières données.',
+    offlinePending: (n: number) =>
+      `Hors ligne · ${n} changement${n > 1 ? 's' : ''} envoyé${n > 1 ? 's' : ''} au retour du réseau`,
+    pending: (n: number) => `${n} changement${n > 1 ? 's' : ''} en attente d’envoi`,
+    syncing: 'Envoi de tes changements…',
+    dropped: (n: number) =>
+      n > 1
+        ? `${n} changements faits hors ligne n’ont pas pu être enregistrés.`
+        : 'Un changement fait hors ligne n’a pas pu être enregistré.',
+    retry: 'Réessayer',
+    ok: 'OK',
+  },
   social: {
     apple: 'Continuer avec Apple',
     google: 'Continuer avec Google',

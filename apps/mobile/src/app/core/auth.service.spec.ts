@@ -174,6 +174,9 @@ describe('AuthService et intercepteur', () => {
     const restoring = auth.restore();
     await flush();
     backend.expectOne(`${API}/auth/refresh`).error(new ProgressEvent('error'));
+    await flush();
+    // Puis le profil gardé sur le téléphone (ici, pas de cache : nouvel échec réseau).
+    for (const r of backend.match(`${API}/auth/refresh`)) r.error(new ProgressEvent('error'));
     await restoring;
     expect(auth.status()).toBe('authenticated');
     expect(storage.value).toBe('refresh-9');
