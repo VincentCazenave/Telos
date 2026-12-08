@@ -7,6 +7,7 @@ import {
   type OnInit,
   signal,
 } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import {
   IonButton,
@@ -26,7 +27,7 @@ import {
   nextPeriodKey,
 } from '@telos/shared';
 import { addIcons } from 'ionicons';
-import { micOutline, stopCircleOutline } from 'ionicons/icons';
+import { lockClosedOutline, micOutline, stopCircleOutline } from 'ionicons/icons';
 import { COMPANION_INFO } from '../companions/companions';
 import { SpeechBubbleComponent } from '../companions/speech-bubble.component';
 import { errorMessage } from '../core/api-error';
@@ -81,17 +82,37 @@ export interface EveningSheetData {
                   <ion-icon slot="start" name="stop-circle-outline" aria-hidden="true" />
                   {{ v.stop }}
                 </ion-button>
-                <p class="voice-hint">{{ v.recording(elapsed()) }}</p>
+                <p class="voice-hint">{{ v.recording(elapsed(), maxClock) }}</p>
               }
               @case ('thinking') {
                 <p class="voice-hint"><ion-spinner name="dots" /> {{ v.thinking }}</p>
               }
               @default {
-                <ion-button expand="block" fill="outline" (click)="startVoice()">
-                  <ion-icon slot="start" name="mic-outline" aria-hidden="true" />
-                  {{ v.cta }}
-                </ion-button>
-                <p class="voice-hint">{{ voiceMessage() ?? v.hint }}</p>
+                @if (!voicePremium()) {
+                  <ion-button expand="block" fill="outline" disabled class="locked">
+                    <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true" />
+                    {{ v.premium }}
+                  </ion-button>
+                  <p class="voice-hint">{{ v.premiumHint }}</p>
+                } @else {
+                  <ion-button
+                    expand="block"
+                    fill="outline"
+                    [disabled]="voiceRemaining() === 0"
+                    (click)="startVoice()"
+                  >
+                    <ion-icon slot="start" name="mic-outline" aria-hidden="true" />
+                    {{ v.cta }}
+                  </ion-button>
+                  @if (voiceMessage(); as message) {
+                    <p class="voice-hint">{{ message }}</p>
+                  } @else if (voiceRemaining() === 0) {
+                    <p class="voice-hint">{{ v.noneLeft(perDay) }}</p>
+                  } @else {
+                    <p class="voice-hint">{{ v.hint(maxLabel) }}</p>
+                    <p class="voice-hint">{{ v.remaining(voiceRemaining()) }}</p>
+                  }
+                }
                 @if (transcript()) {
                   <details>
                     <summary>{{ v.understood }}</summary>
@@ -163,6 +184,12 @@ export interface EveningSheetData {
       min-height: 48px;
       margin: 0;
     }
+    /* Verrouillé mais lisible : pas d'opacité réduite (contraste du texte). */
+    .locked {
+      opacity: 1;
+      --color: var(--telos-text-muted);
+      --border-color: var(--telos-border);
+    }
     .rec {
       --background: var(--telos-danger);
       --color: var(--telos-on-primary);
@@ -218,6 +245,12 @@ export class EveningSheetComponent implements OnInit, OnDestroy {
   protected readonly v = FR.voice;
   /** Bouton vocal : service configuré sur le serveur et micro disponible. */
   protected readonly voiceOn = signal(false);
+  /** Le vocal est réservé à la version premium, dans la limite de `LIMITS.voicePerDay` par jour. */
+  protected readonly voicePremium = signal(false);
+  protected readonly voiceRemaining = signal(0);
+  protected readonly perDay = LIMITS.voicePerDay;
+  protected readonly maxClock = clock(LIMITS.voiceMaxSeconds);
+  protected readonly maxLabel = `${Math.round(LIMITS.voiceMaxSeconds / 60)} min`;
   protected readonly voiceState = signal<'idle' | 'recording' | 'thinking'>('idle');
   protected readonly voiceMessage = signal<string | null>(null);
   protected readonly transcript = signal<string | null>(null);
@@ -229,13 +262,17 @@ export class EveningSheetComponent implements OnInit, OnDestroy {
   });
 
   constructor() {
-    addIcons({ micOutline, stopCircleOutline });
+    addIcons({ lockClosedOutline, micOutline, stopCircleOutline });
   }
 
   ngOnInit(): void {
     void this.load();
     if (this.recorder.supported()) {
-      void this.voiceApi.enabled().then((on) => this.voiceOn.set(on));
+      void this.voiceApi.status().then((status) => {
+        this.voicePremium.set(status.premium);
+        this.voiceRemaining.set(status.remainingToday);
+        this.voiceOn.set(status.enabled);
+      });
     }
   }
 
@@ -246,7 +283,7 @@ export class EveningSheetComponent implements OnInit, OnDestroy {
   protected async startVoice(): Promise<void> {
     this.voiceMessage.set(null);
     try {
-      await this.recorder.start();
+      await this.recorder.start(() => void this.stopVoice(true));
       this.voiceState.set('recording');
     } catch (error) {
       this.voiceMessage.set(
@@ -255,7 +292,9 @@ export class EveningSheetComponent implements OnInit, OnDestroy {
     }
   }
 
-  protected async stopVoice(): Promise<void> {
+  /** `auto` : la durée maximale est atteinte, l'enregistrement part de lui-même. */
+  protected async stopVoice(auto = false): Promise<void> {
+    if (this.voiceState() !== 'recording') return;
     const audio = await this.recorder.stop();
     if (audio.size < 1000) {
       this.voiceState.set('idle');
@@ -277,9 +316,14 @@ export class EveningSheetComponent implements OnInit, OnDestroy {
         const created = await this.goals.create({ title, horizon: 'day', periodKey: tomorrow });
         this.tomorrowGoals.update((l) => [...l, created]);
       }
-      this.voiceMessage.set(voiceSummary(proposal) ?? this.v.nothing);
+      const summary = voiceSummary(proposal) ?? this.v.nothing;
+      this.voiceMessage.set(auto ? `${this.v.autoStopped(this.maxLabel)} ${summary}` : summary);
       if (proposal.mood || proposal.note) this.source = 'voice';
+      // Un récit où rien n'a été entendu n'est pas décompté par le serveur.
+      if (proposal.transcript) this.voiceRemaining.update((n) => Math.max(0, n - 1));
     } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 429) this.voiceRemaining.set(0);
+      if (error instanceof HttpErrorResponse && error.status === 403) this.voicePremium.set(false);
       this.voiceMessage.set(errorMessage(error));
     } finally {
       this.voiceState.set('idle');

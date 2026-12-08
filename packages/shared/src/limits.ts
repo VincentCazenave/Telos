@@ -21,7 +21,9 @@ export const LIMITS = {
   resetCodeAttempts: 5,
   /** Saisie vocale : taille maximale de l'enregistrement (octets) et durée (secondes). */
   voiceMaxBytes: 10 * 1024 * 1024,
-  voiceMaxSeconds: 180,
+  voiceMaxSeconds: 120,
+  /** Saisie vocale (version premium) : récits par jour, dans le fuseau de l'utilisateur. */
+  voicePerDay: 3,
   /** Objectifs pour demain qu'un récit vocal peut proposer. */
   voiceTomorrowMax: 5,
 } as const;

@@ -9,17 +9,18 @@ import { API_URL } from './api';
 export class VoiceApi {
   private readonly http = inject(HttpClient);
   private readonly api = inject(API_URL);
-  private status: Promise<boolean> | null = null;
 
-  /** Le serveur a-t-il un service vocal configuré ? (mis en cache) */
-  enabled(): Promise<boolean> {
-    this.status ??= firstValueFrom(this.http.get<VoiceStatus>(`${this.api}/voice/status`))
-      .then((s) => s.enabled)
-      .catch(() => {
-        this.status = null;
-        return false;
-      });
-    return this.status;
+  /**
+   * Service configuré, offre premium et récits restants aujourd'hui.
+   * Relu à chaque ouverture de la soirée : le quota change d'un jour à l'autre.
+   * En cas d'erreur (hors ligne…), le vocal est simplement masqué.
+   */
+  status(): Promise<VoiceStatus> {
+    return firstValueFrom(this.http.get<VoiceStatus>(`${this.api}/voice/status`)).catch(() => ({
+      enabled: false,
+      premium: false,
+      remainingToday: 0,
+    }));
   }
 
   evening(date: string, audio: Blob): Promise<VoiceEveningProposal> {

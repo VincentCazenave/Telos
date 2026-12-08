@@ -12,7 +12,8 @@ export class MicrophoneDeniedError extends Error {
 
 /**
  * Enregistre la voix avec MediaRecorder (WebView iOS 14.5+ et Android) :
- * pas de plugin natif. Arrêt automatique au bout de `LIMITS.voiceMaxSeconds`.
+ * pas de plugin natif. Au bout de `LIMITS.voiceMaxSeconds`, `onLimit` est appelé pour que
+ * l'écran arrête et envoie l'enregistrement (sinon il est arrêté et perdu).
  */
 @Injectable({ providedIn: 'root' })
 export class VoiceRecorder {
@@ -23,6 +24,7 @@ export class VoiceRecorder {
 
   readonly seconds = signal(0);
   readonly recording = signal(false);
+  readonly maxSeconds = LIMITS.voiceMaxSeconds;
 
   supported(): boolean {
     return (
@@ -32,7 +34,7 @@ export class VoiceRecorder {
     );
   }
 
-  async start(): Promise<void> {
+  async start(onLimit?: () => void): Promise<void> {
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -58,7 +60,14 @@ export class VoiceRecorder {
     this.recording.set(true);
     this.timer = setInterval(() => {
       this.seconds.update((s) => s + 1);
-      if (this.seconds() >= LIMITS.voiceMaxSeconds) void this.stop();
+      if (this.seconds() < this.maxSeconds) return;
+      if (onLimit) {
+        if (this.timer) clearInterval(this.timer);
+        this.timer = null;
+        onLimit();
+      } else {
+        void this.stop();
+      }
     }, 1000);
   }
 

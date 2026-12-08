@@ -4,6 +4,8 @@ import {
   type CompanionId,
   DEFAULT_REMINDERS,
   type NotificationKind,
+  PLANS,
+  type Plan,
   type ReminderSettings,
   THEME_PREFERENCES,
   type ThemePreference,
@@ -54,6 +56,10 @@ export class User {
 
   @Prop({ default: 'Europe/Paris' })
   timezone: string;
+
+  /** Offre. Jamais modifiable par PATCH /me : posée à la main tant qu'il n'y a pas d'achat intégré. */
+  @Prop({ type: String, enum: PLANS, default: 'free' })
+  plan: Plan;
 
   /** Push : dernière période traitée par type de notification (anti-doublon). */
   @Prop({ type: Object, default: () => ({}), select: false })

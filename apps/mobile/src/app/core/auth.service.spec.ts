@@ -30,6 +30,7 @@ const user: User = {
   theme: 'system',
   reminders: { dayAt: '18:00', eveningAt: '21:00', monthEnabled: false },
   timezone: 'Europe/Paris',
+  plan: 'free',
   createdAt: '2026-12-07T00:00:00.000Z',
   updatedAt: '2026-12-07T00:00:00.000Z',
 };

@@ -1,4 +1,4 @@
-import type { CompanionId, DayEntrySource, Horizon, Mood, ThemePreference } from './enums';
+import type { CompanionId, DayEntrySource, Horizon, Mood, Plan, ThemePreference } from './enums';
 
 /** Identifiant MongoDB sérialisé en chaîne. */
 export type Id = string;
@@ -34,6 +34,8 @@ export interface User {
   reminders: ReminderSettings;
   /** Fuseau IANA, ex. 'Europe/Paris'. */
   timezone: string;
+  /** Offre : la saisie vocale est réservée à `premium`. */
+  plan: Plan;
   createdAt: IsoDateTime;
   updatedAt: IsoDateTime;
 }
@@ -125,7 +127,12 @@ export interface VoiceEveningProposal {
   tomorrowGoals: string[];
 }
 
-/** GET /voice/status : la saisie vocale est-elle configurée sur le serveur ? */
+/** GET /voice/status : la saisie vocale est-elle disponible pour cet utilisateur ? */
 export interface VoiceStatus {
+  /** Service configuré sur le serveur. */
   enabled: boolean;
+  /** L'utilisateur a la version premium (seule à donner accès au vocal). */
+  premium: boolean;
+  /** Récits encore possibles aujourd'hui (fuseau de l'utilisateur). */
+  remainingToday: number;
 }

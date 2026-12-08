@@ -41,6 +41,7 @@ Principe directeur : **simple et rapide**. Ouvrir l'app, cocher, noter sa soiré
 
 - Pas de limite stricte d'objectifs par jour : plafond technique à **20**. Au-delà de **5**, le compagnon prévient que trop d'objectifs peut être contre-productif.
 - Objectifs **essentiels** (étoile) : 3 au plus par période (422 au-delà), listés en premier ; le rappel de 18 h cite l'essentiel du jour non coché.
+- Saisie vocale : **version premium uniquement** (`User.plan`), **2 min** par récit, **3 récits par jour** (fuseau de l'utilisateur). Service : Scaleway Generative APIs.
 - Le sélecteur d'humeur montre **les 5 états du compagnon choisi**, avec libellé et couleur (jamais la couleur seule).
 
 ### V2 (ne pas développer maintenant)
@@ -102,6 +103,7 @@ User {
   theme: 'system' | 'light' | 'dark'
   reminders: { dayAt: 'HH:mm' | null, eveningAt: 'HH:mm' | null, monthEnabled: boolean }
   timezone            // ex. 'Europe/Paris'
+  plan: 'free' | 'premium'   // posé à la main tant qu'il n'y a pas d'achat intégré
   createdAt, updatedAt
 }
 
@@ -147,7 +149,7 @@ PUT    /days/:date
 GET    /reviews/:month    PUT /reviews/:month
 PUT    /devices { token, platform }    DELETE /devices/:token   # push (V2)
 POST   /push/tick { secret }               # CRON Scaleway toutes les 15 min, voir docs/notifications-push.md
-GET    /voice/status    POST /voice/evening (multipart audio + date)  # proposition, voir docs/saisie-vocale.md
+GET    /voice/status → { enabled, premium, remainingToday }    POST /voice/evening (multipart audio + date)  # premium, 3/jour (403, 429), voir docs/saisie-vocale.md
 GET    /wrap/:year                         # { year, goals, days, reviews } de l'année, pour le wrap (calculé dans l'app)
 ```
 

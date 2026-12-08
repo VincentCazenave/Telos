@@ -14,6 +14,7 @@ export const USER_OWNED_COLLECTIONS = [
   'day_entries',
   'month_reviews',
   'devices',
+  'voice_usage',
 ];
 
 @Injectable()

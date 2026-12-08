@@ -28,6 +28,10 @@ export type CompanionId = (typeof COMPANIONS)[number];
 export const THEME_PREFERENCES = ['system', 'light', 'dark'] as const;
 export type ThemePreference = (typeof THEME_PREFERENCES)[number];
 
+/** Offre de l'utilisateur. Le contenu premium (dont la saisie vocale) reste à compléter. */
+export const PLANS = ['free', 'premium'] as const;
+export type Plan = (typeof PLANS)[number];
+
 export const DAY_ENTRY_SOURCES = ['manual', 'voice'] as const;
 export type DayEntrySource = (typeof DAY_ENTRY_SOURCES)[number];
 

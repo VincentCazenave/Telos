@@ -15,6 +15,7 @@ export function toPublicUser(doc: UserDocument): PublicUser {
       monthEnabled: doc.reminders.monthEnabled,
     },
     timezone: doc.timezone,
+    plan: doc.plan ?? 'free',
     createdAt: doc.createdAt.toISOString(),
     updatedAt: doc.updatedAt.toISOString(),
   };
