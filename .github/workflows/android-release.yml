@@ -1,0 +1,77 @@
+# Construit le bundle Android signé (AAB) pour Google Play (lancement manuel).
+# Le premier AAB s'envoie à la main dans la Play Console (piste de test fermé) ;
+# ensuite, si le secret PLAY_SERVICE_ACCOUNT_JSON existe, le workflow l'envoie lui-même.
+# Variable du dépôt : API_URL. Secrets : ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
+# ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD (et PLAY_SERVICE_ACCOUNT_JSON en option). Voir docs/sortie.md.
+name: Android pour Google Play
+
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: 'Piste Google Play (si envoi automatique)'
+        type: choice
+        options: [alpha, internal, production]
+        default: alpha
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run build -w @telos/shared
+      - name: URL de l'API
+        working-directory: apps/mobile
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: node scripts/url-api.mjs
+      - name: Build web et synchronisation Android
+        working-directory: apps/mobile
+        run: |
+          npx ng build
+          npx cap sync android
+      - name: Keystore
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: printf '%s' "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/telos.keystore"
+      - name: AAB signé
+        working-directory: apps/mobile/android
+        env:
+          TELOS_KEYSTORE: ${{ runner.temp }}/telos.keystore
+          TELOS_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          TELOS_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          TELOS_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          TELOS_VERSION_CODE: ${{ github.run_number }}
+        run: ./gradlew bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: telos-aab
+          path: apps/mobile/android/app/build/outputs/bundle/release/app-release.aab
+      - name: Envoi sur Google Play
+        if: ${{ env.PLAY_JSON != '' }}
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: fr.telos.app
+          releaseFiles: apps/mobile/android/app/build/outputs/bundle/release/app-release.aab
+          track: ${{ inputs.track }}
+          status: completed
+      - name: Nettoyage du keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/telos.keystore"

@@ -4,3 +4,5 @@ coverage
 package-lock.json
 www
 .angular
+apps/mobile/android
+apps/mobile/ios

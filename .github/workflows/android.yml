@@ -1,5 +1,5 @@
 # Construit un APK Android de test (lancement manuel), sans Mac ni compte Google.
-# Le projet natif est généré à chaque fois depuis capacitor.config.ts.
+# Le projet natif est versionné dans apps/mobile/android.
 name: APK Android de test
 
 on:
@@ -36,7 +36,6 @@ jobs:
         working-directory: apps/mobile
         run: |
           npx ng build
-          npx cap add android
           npx cap sync android
       - name: APK debug
         working-directory: apps/mobile/android
