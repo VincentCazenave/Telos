@@ -240,9 +240,16 @@ export const FR = {
   },
   voice: {
     cta: 'Raconte ta soirée',
-    hint: 'Parle librement : je remplis l’humeur, la note et les objectifs.',
+    hint: (max: string) =>
+      `Parle librement (${max} au plus) : je remplis l’humeur, la note et les objectifs.`,
     stop: 'Terminer',
-    recording: (s: string) => `J’écoute… ${s}`,
+    recording: (s: string, max: string) => `J’écoute… ${s} sur ${max}`,
+    autoStopped: (max: string) => `Les ${max} sont écoulées : j’envoie ce que tu m’as dit.`,
+    premium: 'Raconte ta soirée · Premium',
+    premiumHint: 'La saisie vocale fait partie de la version premium.',
+    remaining: (n: number) =>
+      n === 1 ? 'Encore 1 récit vocal aujourd’hui.' : `Encore ${n} récits vocaux aujourd’hui.`,
+    noneLeft: (max: number) => `Tu as utilisé tes ${max} récits vocaux du jour. Reviens demain !`,
     thinking: 'Je réfléchis à ce que tu m’as dit…',
     filled: (parts: string) => `J’ai rempli : ${parts}. Vérifie, puis enregistre.`,
     nothing: 'Je n’ai rien pu en tirer. Réessaie ou remplis à la main.',
