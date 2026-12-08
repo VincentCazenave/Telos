@@ -319,6 +319,23 @@ export const FR = {
     unknown: 'Une erreur est survenue. Réessaie dans un instant.',
     sessionExpired: 'Ta session a expiré, reconnecte-toi.',
   },
+  legal: {
+    back: 'Retour',
+    updated: (date: string) =>
+      `Mise à jour le ${new Date(`${date}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}`,
+    accept: 'J’accepte les',
+    cgu: 'CGU',
+    and: 'et la',
+    privacy: 'politique de confidentialité',
+    privacyTitle: 'Confidentialité',
+    moods: ', y compris l’enregistrement de mes humeurs.',
+    continuing: 'En continuant, tu acceptes les',
+    required: 'Coche la case pour accepter les CGU et la politique de confidentialité.',
+    myData: 'Mes données',
+    export: 'Exporter mes données',
+    exportHint: 'Un fichier avec tous tes objectifs, humeurs et bilans.',
+    exportDone: 'Export prêt.',
+  },
   guide: {
     label: 'Visite guidée',
     step: (n: number, total: number) => `${n} / ${total}`,

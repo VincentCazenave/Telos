@@ -99,6 +99,17 @@ export interface AuthTokens {
 }
 
 /** GET /wrap/:year : données brutes d'une année pour le wrap annuel. */
+/** Export complet des données d'un compte (droit d'accès et portabilité RGPD). */
+export interface AccountExport {
+  format: 'telos-export';
+  version: 1;
+  exportedAt: IsoDateTime;
+  user: User;
+  goals: Goal[];
+  days: DayEntry[];
+  reviews: MonthReview[];
+}
+
 export interface YearData {
   /** 'YYYY'. */
   year: PeriodKey;

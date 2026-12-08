@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import type { YearData } from '@telos/shared';
+import type { AccountExport, YearData } from '@telos/shared';
 import { type Model, Types } from 'mongoose';
 import { DayEntry } from '../days/day-entry.schema.js';
 import { toPublicDayEntry } from '../days/day-entry.mapper.js';
@@ -33,6 +33,21 @@ export class WrapService {
     ]);
     return {
       year,
+      goals: goals.map(toPublicGoal),
+      days: days.map(toPublicDayEntry),
+      reviews: reviews.map(toPublicMonthReview),
+    };
+  }
+
+  /** Toutes les données d'un compte, pour l'export. */
+  async all(userId: string): Promise<Pick<AccountExport, 'goals' | 'days' | 'reviews'>> {
+    const owner = new Types.ObjectId(userId);
+    const [goals, days, reviews] = await Promise.all([
+      this.goals.find({ userId: owner }).sort({ periodKey: 1, order: 1 }).exec(),
+      this.days.find({ userId: owner }).sort({ date: 1 }).exec(),
+      this.reviews.find({ userId: owner }).sort({ month: 1 }).exec(),
+    ]);
+    return {
       goals: goals.map(toPublicGoal),
       days: days.map(toPublicDayEntry),
       reviews: reviews.map(toPublicMonthReview),

@@ -27,7 +27,8 @@ Les dossiers `android/` et `ios/` ne sont pas encore versionnés : on les ajoute
 - [ ] Icône de l'app et écran de démarrage (`@capacitor/assets`), à partir d'un compagnon.
 - [ ] Identifiant définitif de l'app (`fr.telos.app` aujourd'hui, dans `capacitor.config.ts`).
 - [ ] URL de l'API de production dans `environment.ts`.
-- [ ] **Politique de confidentialité** publiée (données : email, objectifs, humeurs, notes ; hébergement en France ; suppression du compte dans l'app).
+- [ ] **CGU et politique de confidentialité** : texte dans `packages/shared/src/legal.ts`, affiché dans l'app (`/legal/cgu`, `/legal/confidentialite`) et servi en public par l'API (`https://<api>/legal/confidentialite`, à donner aux stores). **Compléter `LEGAL_PUBLISHER`** (éditeur, adresse, email de contact) et faire relire par un juriste si possible.
+- [ ] Export des données (Profil → Exporter mes données) et suppression du compte : déjà dans l'app.
 - [ ] Fiches des stores : captures (voir `/mnt/project-files/captures` du projet), description, mots-clés.
 - [ ] Formulaire « App Privacy » (Apple) et « Data safety » (Google).
 - [ ] Test interne : TestFlight (iOS) et piste de test interne (Android).

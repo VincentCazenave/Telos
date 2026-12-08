@@ -126,6 +126,7 @@
           [text]="current().texts.account"
           [mood]="5"
         />
+        <telos-legal-consent checkbox [(accepted)]="consent" />
         <telos-social-buttons [busy]="busy()" (chosen)="createAccountWith($event)" />
         <telos-credentials-form
           mode="register"

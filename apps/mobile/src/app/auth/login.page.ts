@@ -9,6 +9,7 @@ import { ThemeService } from '../core/theme.service';
 import { FR } from '../i18n/fr';
 import { CredentialsFormComponent } from './credentials-form.component';
 import { SocialButtonsComponent } from './social-buttons.component';
+import { LegalConsentComponent } from '../legal/legal-consent.component';
 import { SocialAuth, SocialCancelledError } from '../core/social-auth';
 import type { AuthProvider, User } from '@telos/shared';
 
@@ -21,6 +22,7 @@ import type { AuthProvider, User } from '@telos/shared';
     CompanionComponent,
     CredentialsFormComponent,
     SocialButtonsComponent,
+    LegalConsentComponent,
   ],
   template: `
     <ion-content>
@@ -44,6 +46,8 @@ import type { AuthProvider, User } from '@telos/shared';
           (submitted)="login($event)"
         />
         <a class="forgot" routerLink="/mot-de-passe-oublie">{{ t.forgot }}</a>
+
+        <telos-legal-consent />
 
         <p class="start">
           {{ t.newHere }} <a routerLink="/bienvenue">{{ t.start }}</a>

@@ -136,6 +136,8 @@ POST   /auth/register | /auth/login | /auth/refresh | /auth/logout
 POST   /auth/password/forgot { email }  → 204    POST /auth/password/reset { email, code, password }  # code 6 chiffres, 15 min, 5 essais
 POST   /auth/social   { provider: 'google'|'apple', idToken, ...profil }  # V2, voir docs/connexion-sociale.md
 GET    /me    PATCH /me    DELETE /me      # DELETE supprime aussi goals, days, reviews
+GET    /me/export                          # tout le compte en JSON (RGPD)
+GET    /legal/cgu | /legal/confidentialite # pages HTML publiques (stores)
 
 GET    /goals?horizon=day&periodKey=2027-01-15   (ou ?parentId=…)
 POST   /goals    PATCH /goals/:id    DELETE /goals/:id
